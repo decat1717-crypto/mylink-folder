@@ -14,12 +14,12 @@ export default function Home() {
 
         {/* 상태 배지 */}
         <span className="mt-2 inline-block px-3 py-1 text-xs font-semibold text-blue-600 bg-blue-50 rounded-full">
-          학생 · Vibe Coder
+          Software Engineer
         </span>
 
         {/* 소개글 */}
         <p className="mt-4 text-gray-600 text-sm leading-relaxed">
-          안녕하세요! 바이브 코딩을 배우고 있는 대학생입니다.
+          안녕하세요! 기술을 통해 문제를 해결하고 가치 있는 사용자 경험을 만들어가는 개발자입니다.
         </p>
 
         {/* 소셜 / 연락처 링크 (심플 버튼형) */}
