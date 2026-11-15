@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "홍길동 | 프로필",
-  description: "안녕하세요! 바이브 코딩을 배우고 있는 대학생입니다.",
+  title: "김다은 (@creative_daeun) | 마이링크",
+  description: "작은 일상과 생각들을 기록해요. 김다은 크리에이터의 모든 링크를 한 곳에서 만나보세요.",
 };
 
 export default function RootLayout({

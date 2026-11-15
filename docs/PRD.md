@@ -6,6 +6,10 @@
 - **서비스명**: 마이링크 (MyLink)
 - **한 줄 소개**: 개인 크리에이터 및 인플루언서가 SNS 프로필 하나로 자신의 모든 링크를 연결할 수 있는 모바일 최적화 링크 집약 플랫폼
 - **디자인 철학**: 토스 디자인 시스템(TDS) 스타일의 절제된 화이트 캔버스, `blue-500`(#3182F6) 포인트, 친근한 해요체 카피라이팅 적용
+- **디자인 시스템**: [shadcn/ui](https://ui.shadcn.com/) 기반으로 컴포넌트를 구성한다. TDS 토큰(색상·간격·타이포그래피·모션)은 Tailwind CSS v4의 `@theme` 블록에 정의하며, shadcn/ui 컴포넌트를 가져다 TDS 스타일로 커스터마이징하는 방식으로 디자인을 진행한다.
+- **스타일링 원칙 (Styling Rule)**:
+  - **Tailwind CSS 100% 통일**: 별도의 CSS 모듈(`*.module.css`)이나 분산된 스타일 시트를 사용하지 않고, 오직 Tailwind CSS 유틸리티 클래스 및 `@theme` 디자인 토큰으로 스타일을 통일한다.
+  - **재사용 컴포넌트 아키텍처**: 페이지(`app/page.tsx`)에 UI 로직을 몰아넣지 않고, `components/ui/` 및 `components/` 하위에 shadcn/ui 기반의 재사용 가능한 독립 단위 컴포넌트(`Button`, `ProfileCard`, `LinkCard`, `CategoryChips`, `AddLinkDialog`, `QrModal`, `ToastFeedback` 등)로 모듈화하여 유지보수성과 재사용성을 극대화한다.
 - **목적**: 시연(Demo) 및 단계적 프로토타입 검증을 거쳐 최종 제품으로 완성
 
 ---
@@ -94,16 +98,42 @@ flowchart LR
 
 ---
 
-## 5. 데이터 스키마 (LocalStorage Key)
+## 5. 데이터 스키마 및 더미 데이터 명세
+
+### 5.1. 초기 시연용 표준 더미 데이터 (`data/links.json`)
+시연 및 프로토타입 단계에서 실제 서비스와 유사한 경험을 제공하기 위해 사전 정의된 8종의 크리에이터 링크와 프로필 더미 데이터를 사용한다.
+
+- **프로필 정보**: 크리에이터명(`김다은`), 핸들(`@creative_daeun`), 태그라인, 바이오, 활동 뱃지, 위치, 아바타 이미지
+- **링크 목록 (8종 채널 구성)**:
+  1. `유튜브 채널 (Daeun Daily)` (카테고리: `social`, 핀 고정)
+  2. `인스타그램` (카테고리: `social`)
+  3. `포트폴리오 노션` (카테고리: `portfolio`, 핀 고정)
+  4. `브런치 에세이` (카테고리: `blog`)
+  5. `GitHub 코드 저장소` (카테고리: `dev`)
+  6. `주간 뉴스레터 '영감의 조각들'` (카테고리: `newsletter`)
+  7. `카카오 오픈채팅 커뮤니티` (카테고리: `community`)
+  8. `1:1 커피챗 (멘토링/협업 문의)` (카테고리: `contact`)
+- **확장 메타데이터**: 카테고리(`category`), Lucide 아이콘 식별자(`icon`), 상단 고정(`isPinned`), 활성화 여부(`isActive`), 누적 클릭 수(`clicks`), 생성 일시(`createdAt`)
+
+### 5.2. 백엔드 Mock API 사양 (`app/api/links/route.ts`)
+Next.js App Router Route Handler를 활용한 자체 Mock RESTful API를 제공하여 향후 백엔드 API 연동 시 클라이언트 코드 변경을 최소화한다.
+
+| 메서드 | 엔드포인트 | 설명 | 파라미터 / 페이로드 |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/links` | 프로필 및 전체 링크 목록 조회 | `category` (쿼리 파라미터 필터링 선택) |
+| `POST` | `/api/links` | 새 링크 등록 | Body: `{ title, subtitle, url, category? }` |
+| `DELETE` | `/api/links?id={id}` | 특정 링크 삭제 | `id` (쿼리 파라미터 필수) |
+
+### 5.3. 브라우저 로컬 저장소 스키마 (LocalStorage Key)
 
 - **`mylink_links`**
   ```json
   [
     {
-      "id": "1712891234567",
-      "title": "유튜브 채널",
-      "subtitle": "일상 브이로그 & 디자인 이야기",
-      "url": "https://youtube.com"
+      "id": "link-001",
+      "title": "유튜브 채널 (Daeun Daily)",
+      "subtitle": "매주 목요일 19시 업로드 · 일상 브이로그 & UI/UX 디자인 이야기",
+      "url": "https://youtube.com/@creative_daeun"
     }
   ]
   ```
@@ -112,9 +142,9 @@ flowchart LR
   {
     "handle": "creative_daeun",
     "name": "김다은",
-    "tagline": "디지털 콘텐츠 크리에이터",
+    "tagline": "디지털 콘텐츠 크리에이터 & 프로덕트 디자이너",
     "bio": "작은 일상과 생각들을 기록해요. 아래 링크에서 제 콘텐츠들을 확인해보세요!",
-    "badgeText": "새로운 작업 진행 중",
+    "badgeText": "새로운 프로젝트 진행 중",
     "location": "서울"
   }
   ```
@@ -122,5 +152,7 @@ flowchart LR
 ---
 
 ## 6. 다음 단계(Next Steps) 준비 사항
-1. 프로필 편집(이름, 소개글 직접 인라인 수정) 모달 추가 검토
-2. 시연 진행 후 디자인 테마 프리셋(2단계) 도입
+1. Mock API(`/api/links`)와 클라이언트 상태(`app/page.tsx`) 실시간 동기화 또는 데이터 Fetching 훅 연계
+2. 프로필 편집(이름, 소개글 직접 인라인 수정) 모달 추가 검토
+3. 시연 진행 후 디자인 테마 프리셋(2단계) 도입
+4. 링크 클릭 수 통계 집계 기능(4단계 대비) 연동

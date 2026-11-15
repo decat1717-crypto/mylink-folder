@@ -28,3 +28,32 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# build logs & output (AI context 과다 소모 방지)
+*.log
+*.log.*
+logs/
+build.log
+build-error.log
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+.next/trace
+
+# webpack / next.js build cache (대용량 캐시 파일)
+.next/cache/
+.next/server/
+.next/static/chunks/
+.next/static/css/
+
+# turbo / swc cache
+.turbo/
+.swc/
+
+# playwright / test artifacts
+test-results/
+playwright-report/
+
+# misc AI context 오염 방지
+*.tgz
+*.map

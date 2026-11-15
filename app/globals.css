@@ -1,19 +1,154 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 /* Pretendard Variable — TDS 공식 대체 서체 */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* TDS CSS Custom Properties — colors_and_type.css 기반 */
+/* ============================================================
+   @theme — Tailwind v4 CSS-first configuration
+   shadcn/ui 디자인 토큰 + TDS 커스텀 토큰 통합
+   ============================================================ */
+@theme {
+  /* ── shadcn/ui semantic tokens (CSS var bridge) ─────────── */
+  --color-background:                  var(--background);
+  --color-foreground:                  var(--foreground);
+  --color-card:                        var(--card);
+  --color-card-foreground:             var(--card-foreground);
+  --color-popover:                     var(--popover);
+  --color-popover-foreground:          var(--popover-foreground);
+  --color-primary:                     var(--primary);
+  --color-primary-foreground:          var(--primary-foreground);
+  --color-secondary:                   var(--secondary);
+  --color-secondary-foreground:        var(--secondary-foreground);
+  --color-muted:                       var(--muted);
+  --color-muted-foreground:            var(--muted-foreground);
+  --color-accent:                      var(--accent);
+  --color-accent-foreground:           var(--accent-foreground);
+  --color-destructive:                 var(--destructive);
+  --color-border:                      var(--border);
+  --color-input:                       var(--input);
+  --color-ring:                        var(--ring);
+  --color-chart-1:                     var(--chart-1);
+  --color-chart-2:                     var(--chart-2);
+  --color-chart-3:                     var(--chart-3);
+  --color-chart-4:                     var(--chart-4);
+  --color-chart-5:                     var(--chart-5);
+  --color-sidebar:                     var(--sidebar);
+  --color-sidebar-foreground:          var(--sidebar-foreground);
+  --color-sidebar-primary:             var(--sidebar-primary);
+  --color-sidebar-primary-foreground:  var(--sidebar-primary-foreground);
+  --color-sidebar-accent:              var(--sidebar-accent);
+  --color-sidebar-accent-foreground:   var(--sidebar-accent-foreground);
+  --color-sidebar-border:              var(--sidebar-border);
+  --color-sidebar-ring:                var(--sidebar-ring);
+
+  /* ── shadcn/ui radius tokens ─────────────────────────────── */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* ── TDS Brand colors ────────────────────────────────────── */
+  --color-toss-blue-50:   #E8F3FF;
+  --color-toss-blue-500:  #3182F6;
+  --color-toss-blue-600:  #1b64da;
+  --color-toss-blue-700:  #1252b8;
+
+  /* ── TDS Greyscale ───────────────────────────────────────── */
+  --color-toss-grey-50:   #F9FAFB;
+  --color-toss-grey-100:  #F2F4F6;
+  --color-toss-grey-200:  #E5E8EB;
+  --color-toss-grey-300:  #D1D6DB;
+  --color-toss-grey-400:  #B0B8C1;
+  --color-toss-grey-500:  #8B95A1;
+  --color-toss-grey-600:  #6B7684;
+  --color-toss-grey-700:  #4E5968;
+  --color-toss-grey-800:  #333D4B;
+  --color-toss-grey-900:  #191F28;
+  --color-toss-white:     #FFFFFF;
+
+  /* ── TDS Semantic colors ─────────────────────────────────── */
+  --color-toss-red-500:    #F04452;
+  --color-toss-green-500:  #1a7f4b;
+  --color-toss-yellow-500: #FFC342;
+
+  /* ── TDS Spacing (4px base) ──────────────────────────────── */
+  --spacing-tds-1:  4px;
+  --spacing-tds-2:  8px;
+  --spacing-tds-3:  12px;
+  --spacing-tds-4:  16px;
+  --spacing-tds-5:  20px;
+  --spacing-tds-6:  24px;
+  --spacing-tds-7:  28px;
+  --spacing-tds-8:  32px;
+  --spacing-tds-10: 40px;
+  --spacing-tds-12: 48px;
+  --spacing-tds-16: 64px;
+  --spacing-tds-20: 80px;
+
+  /* ── TDS Border radius ───────────────────────────────────── */
+  --radius-tds-xs:   4px;
+  --radius-tds-s:    8px;
+  --radius-tds-m:    12px;
+  --radius-tds-l:    14px;
+  --radius-tds-xl:   16px;
+  --radius-tds-2xl:  20px;
+  --radius-tds-3xl:  24px;
+  --radius-tds-4xl:  32px;
+  --radius-tds-full: 999px;
+
+  /* ── TDS Shadow (elevation) ──────────────────────────────── */
+  --shadow-tds-1:     0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04);
+  --shadow-tds-2:     0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04);
+  --shadow-tds-3:     0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06);
+  --shadow-tds-toast: 0 8px 24px oklch(0.155 0.060 261 / 0.16);
+  --shadow-tds-sheet: 0 -2px 12px oklch(0.155 0.060 261 / 0.06);
+
+  /* ── TDS Font sizes ──────────────────────────────────────── */
+  --font-size-tds-display1: 56px;
+  --font-size-tds-display2: 40px;
+  --font-size-tds-h1:       28px;
+  --font-size-tds-h2:       24px;
+  --font-size-tds-h3:       22px;
+  --font-size-tds-h4:       20px;
+  --font-size-tds-title1:   18px;
+  --font-size-tds-title2:   17px;
+  --font-size-tds-body1:    17px;
+  --font-size-tds-body2:    15px;
+  --font-size-tds-body3:    13px;
+  --font-size-tds-label-l:  17px;
+  --font-size-tds-label-m:  15px;
+  --font-size-tds-label-s:  13px;
+  --font-size-tds-caption:  12px;
+  --font-size-tds-caption-s: 11px;
+
+  /* ── TDS Font family ─────────────────────────────────────── */
+  --font-family-pretendard:
+    "Pretendard Variable", Pretendard,
+    -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "SF Pro",
+    "Apple SD Gothic Neo", "Noto Sans KR",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* ── TDS Motion ──────────────────────────────────────────── */
+  --ease-tds:     cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-tds-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-tds-fast: 120ms;
+  --duration-tds-base: 200ms;
+  --duration-tds-slow: 320ms;
+}
+
+/* ============================================================
+   CSS Custom Properties — shadcn/ui + TDS
+   ============================================================ */
 :root {
-  /* Brand */
+  /* ── TDS raw tokens ──────────────────────────────────────── */
+  --tds-blue-50:    #E8F3FF;
   --tds-blue-500:   #3182F6;
   --tds-blue-600:   #1b64da;
   --tds-blue-700:   #1252b8;
-  --tds-blue-50:    #E8F3FF;
 
-  /* Greyscale */
   --tds-grey-900:   #191F28;
   --tds-grey-800:   #333D4B;
   --tds-grey-700:   #4E5968;
@@ -26,7 +161,6 @@
   --tds-grey-50:    #F9FAFB;
   --tds-white:      #FFFFFF;
 
-  /* Semantic */
   --tds-red-500:    #F04452;
   --tds-green-500:  #1a7f4b;
   --tds-yellow-500: #FFC342;
@@ -38,20 +172,93 @@
   --tds-bg-overlay:    oklch(0.000 0.000 0 / 0.56);
   --tds-press-overlay: oklch(0.000 0.000 0 / 0.26);
 
-  /* Semantic aliases */
-  --tds-fill-brand:     var(--tds-blue-500);
-  --tds-text-primary:   var(--tds-grey-900);
-  --tds-text-secondary: var(--tds-grey-700);
-  --tds-text-brand:     var(--tds-blue-500);
-  --tds-fill-secondary: var(--tds-grey-100);
+  /* TDS semantic aliases */
+  --tds-fill-brand:       var(--tds-blue-500);
+  --tds-text-primary:     var(--tds-grey-900);
+  --tds-text-secondary:   var(--tds-grey-700);
+  --tds-text-brand:       var(--tds-blue-500);
+  --tds-fill-secondary:   var(--tds-grey-100);
   --tds-border-secondary: var(--tds-grey-200);
-  --tds-border-primary: var(--tds-blue-500);
-
-  /* Disabled */
+  --tds-border-primary:   var(--tds-blue-500);
   --tds-disabled-opacity: 0.30;
+
+  /* ── shadcn/ui design tokens (light) ─────────────────────── */
+  --background:              oklch(1 0 0);
+  --foreground:              oklch(0.145 0 0);
+  --card:                    oklch(1 0 0);
+  --card-foreground:         oklch(0.145 0 0);
+  --popover:                 oklch(1 0 0);
+  --popover-foreground:      oklch(0.145 0 0);
+  --primary:                 oklch(0.205 0 0);
+  --primary-foreground:      oklch(0.985 0 0);
+  --secondary:               oklch(0.97 0 0);
+  --secondary-foreground:    oklch(0.205 0 0);
+  --muted:                   oklch(0.97 0 0);
+  --muted-foreground:        oklch(0.556 0 0);
+  --accent:                  oklch(0.97 0 0);
+  --accent-foreground:       oklch(0.205 0 0);
+  --destructive:             oklch(0.577 0.245 27.325);
+  --border:                  oklch(0.922 0 0);
+  --input:                   oklch(0.922 0 0);
+  --ring:                    oklch(0.708 0 0);
+  --chart-1:                 oklch(0.87 0 0);
+  --chart-2:                 oklch(0.556 0 0);
+  --chart-3:                 oklch(0.439 0 0);
+  --chart-4:                 oklch(0.371 0 0);
+  --chart-5:                 oklch(0.269 0 0);
+  --radius:                  0.625rem;
+  --sidebar:                 oklch(0.985 0 0);
+  --sidebar-foreground:      oklch(0.145 0 0);
+  --sidebar-primary:         oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent:          oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border:          oklch(0.922 0 0);
+  --sidebar-ring:            oklch(0.708 0 0);
 }
 
+.dark {
+  --background:              oklch(0.145 0 0);
+  --foreground:              oklch(0.985 0 0);
+  --card:                    oklch(0.205 0 0);
+  --card-foreground:         oklch(0.985 0 0);
+  --popover:                 oklch(0.205 0 0);
+  --popover-foreground:      oklch(0.985 0 0);
+  --primary:                 oklch(0.922 0 0);
+  --primary-foreground:      oklch(0.205 0 0);
+  --secondary:               oklch(0.269 0 0);
+  --secondary-foreground:    oklch(0.985 0 0);
+  --muted:                   oklch(0.269 0 0);
+  --muted-foreground:        oklch(0.708 0 0);
+  --accent:                  oklch(0.269 0 0);
+  --accent-foreground:       oklch(0.985 0 0);
+  --destructive:             oklch(0.704 0.191 22.216);
+  --border:                  oklch(1 0 0 / 10%);
+  --input:                   oklch(1 0 0 / 15%);
+  --ring:                    oklch(0.556 0 0);
+  --chart-1:                 oklch(0.87 0 0);
+  --chart-2:                 oklch(0.556 0 0);
+  --chart-3:                 oklch(0.439 0 0);
+  --chart-4:                 oklch(0.371 0 0);
+  --chart-5:                 oklch(0.269 0 0);
+  --sidebar:                 oklch(0.205 0 0);
+  --sidebar-foreground:      oklch(0.985 0 0);
+  --sidebar-primary:         oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent:          oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border:          oklch(1 0 0 / 10%);
+  --sidebar-ring:            oklch(0.556 0 0);
+}
+
+/* ============================================================
+   Base styles
+   ============================================================ */
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   html {
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
       "SF Pro Text", "SF Pro", "Apple SD Gothic Neo", "Noto Sans KR",
@@ -61,20 +268,21 @@
   }
 
   body {
-    background-color: var(--tds-grey-50);
-    color: var(--tds-grey-900);
+    @apply bg-background text-foreground;
     font-size: 15px;
     line-height: 1.5;
     letter-spacing: -0.005em;
   }
 
-  /* 텍스트 선택 */
   ::selection {
     background-color: var(--tds-blue-500);
     color: var(--tds-white);
   }
 }
 
+/* ============================================================
+   TDS Component utilities
+   ============================================================ */
 @layer components {
   /* TDS Button — XL variant */
   .tds-btn-xl {
