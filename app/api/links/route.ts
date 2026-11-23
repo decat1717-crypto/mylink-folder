@@ -58,6 +58,7 @@ export async function POST(request: Request) {
       url: url.startsWith("http") ? url : `https://${url}`,
       category,
       icon: "ExternalLink",
+      emoji: body.emoji || "🔗",
       isPinned: false,
       isActive: true,
       clicks: 0,

@@ -3,8 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Plus } from "lucide-react";
 import initialData from "@/data/links.json";
-import { LinkItem, ProfileData } from "@/types/link";
-import { Button } from "@/components/ui/button";
+import { LinkItem, ProfileData, getChannelEmoji } from "@/types/link";
 
 // 재사용 컴포넌트 import
 import { TopAppBar } from "@/components/TopAppBar";
@@ -15,6 +14,7 @@ import { AddLinkDialog } from "@/components/AddLinkDialog";
 import { QrModal } from "@/components/QrModal";
 import { FloatingCTA } from "@/components/FloatingCTA";
 import { ToastFeedback } from "@/components/ToastFeedback";
+import { Button } from "@/components/ui/button";
 
 export default function MyLinkProfilePage() {
   const [profile, setProfile] = useState<ProfileData>(initialData.data.profile);
@@ -25,8 +25,17 @@ export default function MyLinkProfilePage() {
   // 모달 및 토스트 상태
   const [showAddModal, setShowAddModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
   const [currentUrl, setCurrentUrl] = useState("");
+
+  const triggerToast = (msg: string) => {
+    setToastMessage(msg);
+    setShowToast(true);
+    setTimeout(() => {
+      setShowToast(false);
+    }, 2200);
+  };
 
   // 1. 로컬스토리지에서 프로필 및 링크 불러오기
   useEffect(() => {
@@ -44,7 +53,15 @@ export default function MyLinkProfilePage() {
 
       const savedLinks = localStorage.getItem("mylink_links");
       if (savedLinks) {
-        setLinks(JSON.parse(savedLinks));
+        const parsed = JSON.parse(savedLinks);
+        // 만약 이전 삭제 테스트 등으로 표준 링크가 8종 미만이거나 이모지가 누락된 경우 표준 8종 복원
+        if (Array.isArray(parsed) && parsed.length >= 8 && parsed[0]?.emoji) {
+          setLinks(parsed);
+        } else {
+          // 표준 8종 채널로 복원 & 동기화
+          setLinks(initialData.data.links);
+          localStorage.setItem("mylink_links", JSON.stringify(initialData.data.links));
+        }
       } else {
         localStorage.setItem("mylink_links", JSON.stringify(initialData.data.links));
       }
@@ -73,35 +90,64 @@ export default function MyLinkProfilePage() {
     category,
   }: {
     title: string;
-    subtitle: string;
     url: string;
-    category: string;
+    subtitle?: string;
+    category?: string;
   }) => {
-    let formattedUrl = url;
+    let formattedUrl = url.trim();
     if (!/^https?:\/\//i.test(formattedUrl) && !/^mailto:/i.test(formattedUrl)) {
       formattedUrl = "https://" + formattedUrl;
     }
 
-    // 카테고리에 맞는 기본 아이콘 유추
+    // URL 및 카테고리에 맞는 기본 아이콘 및 카테고리 유추
     let defaultIcon = "ArrowUpRight";
-    if (category === "social") {
-      if (formattedUrl.includes("youtube.com")) defaultIcon = "Youtube";
-      else if (formattedUrl.includes("instagram.com")) defaultIcon = "Instagram";
-      else defaultIcon = "ArrowUpRight";
-    } else if (category === "portfolio") defaultIcon = "FolderGit2";
+    let finalCategory = category || "social";
+    const lower = formattedUrl.toLowerCase();
+    if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
+      defaultIcon = "Youtube";
+      if (!category) finalCategory = "social";
+    } else if (lower.includes("instagram.com")) {
+      defaultIcon = "Instagram";
+      if (!category) finalCategory = "social";
+    } else if (lower.includes("github.com")) {
+      defaultIcon = "Github";
+      if (!category) finalCategory = "dev";
+    } else if (
+      lower.includes("brunch.co.kr") ||
+      lower.includes("tistory.com") ||
+      lower.includes("blog.naver.com") ||
+      lower.includes("medium.com")
+    ) {
+      defaultIcon = "BookOpen";
+      if (!category) finalCategory = "blog";
+    } else if (lower.includes("notion.site") || lower.includes("notion.so")) {
+      defaultIcon = "FolderGit2";
+      if (!category) finalCategory = "portfolio";
+    } else if (lower.includes("open.kakao.com") || lower.includes("discord")) {
+      defaultIcon = "MessageCircle";
+      if (!category) finalCategory = "community";
+    } else if (category === "social") defaultIcon = "ArrowUpRight";
+    else if (category === "portfolio") defaultIcon = "FolderGit2";
     else if (category === "blog") defaultIcon = "BookOpen";
     else if (category === "dev") defaultIcon = "Github";
     else if (category === "newsletter") defaultIcon = "Mail";
     else if (category === "community") defaultIcon = "MessageCircle";
     else if (category === "contact") defaultIcon = "Coffee";
 
+    const emoji = getChannelEmoji({
+      title,
+      category: finalCategory,
+      url: formattedUrl,
+    });
+
     const newLink: LinkItem = {
       id: `link-${Date.now()}`,
       title,
       subtitle: subtitle || "바로가기",
       url: formattedUrl,
-      category,
+      category: finalCategory,
       icon: defaultIcon,
+      emoji,
       isPinned: false,
       isActive: true,
       clicks: 0,
@@ -110,26 +156,19 @@ export default function MyLinkProfilePage() {
 
     saveLinksToStorage([newLink, ...links]);
     setShowAddModal(false);
+    triggerToast("새 링크가 성공적으로 추가되었어요");
   };
 
-  // 링크 삭제
-  const handleDeleteLink = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const updated = links.filter((l) => l.id !== id);
-    saveLinksToStorage(updated);
-  };
-
-  // 링크 클릭 핸들러 (통계 또는 확장용)
+  // 링크 클릭 핸들러 (a 태그 target="_blank"로 자동 열림)
   const handleOpenLink = (url: string) => {
-    // a 태그 target="_blank"로 자동 열림
+    // 필요 시 클릭 통계 집계 등 확장 가능
   };
 
   // 프로필 공유 링크 클립보드 복사
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      triggerToast("프로필 링크가 복사되었어요");
     }
   };
 
@@ -192,7 +231,7 @@ export default function MyLinkProfilePage() {
           </Button>
         </div>
 
-        {/* 5. 링크 카드 목록 (TDS ListRow 패턴) */}
+        {/* 5. 링크 카드 목록 (TDS ListRow 패턴, 개별 삭제 버튼 배제) */}
         <div className="space-y-3">
           {filteredLinks.length === 0 ? (
             <div className="bg-white rounded-[20px] border border-[#E5E8EB] p-10 text-center space-y-2">
@@ -209,7 +248,6 @@ export default function MyLinkProfilePage() {
                 key={item.id}
                 item={item}
                 onOpen={handleOpenLink}
-                onDelete={handleDeleteLink}
               />
             ))
           )}
@@ -244,7 +282,7 @@ export default function MyLinkProfilePage() {
       />
 
       {/* 10. 토스트 알림 */}
-      <ToastFeedback show={copied} />
+      <ToastFeedback show={showToast} message={toastMessage} />
     </div>
   );
 }

@@ -1,28 +1,22 @@
 import React from "react";
-import { ChevronRight, Trash2, Pin } from "lucide-react";
-import { LinkItem } from "@/types/link";
+import { ChevronRight, Pin } from "lucide-react";
+import { LinkItem, getChannelEmoji } from "@/types/link";
 import { LinkIcon } from "@/components/LinkIcon";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 interface LinkCardProps {
   item: LinkItem;
   onOpen?: (url: string) => void;
-  onDelete: (id: string, e: React.MouseEvent) => void;
 }
 
-export function LinkCard({ item, onOpen, onDelete }: LinkCardProps) {
+export function LinkCard({ item, onOpen }: LinkCardProps) {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (onOpen) {
       onOpen(item.url);
     }
   };
 
-  const handleDelete = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onDelete(item.id, e);
-  };
+  const channelEmoji = getChannelEmoji(item);
 
   return (
     <a
@@ -67,18 +61,15 @@ export function LinkCard({ item, onOpen, onDelete }: LinkCardProps) {
         </div>
       </div>
 
-      {/* 우측 슬롯 (삭제 버튼 + 셰브론) */}
-      <div className="flex items-center gap-1 shrink-0">
-        <Button
-          type="button"
-          variant="tdsDestructiveGhost"
-          size="icon-sm"
-          onClick={handleDelete}
-          aria-label="링크 삭제"
-          title="링크 삭제"
+      {/* 우측 슬롯: 채널별 어울리는 이모티콘 + 셰브론 (삭제 버튼 완전 배제) */}
+      <div className="flex items-center gap-2 shrink-0 pl-2">
+        <span
+          className="text-[20px] leading-none group-hover:scale-115 transition-transform duration-150 select-none"
+          role="img"
+          aria-label={item.title}
         >
-          <Trash2 className="w-4 h-4" />
-        </Button>
+          {channelEmoji}
+        </span>
         <ChevronRight className="w-4 h-4 text-[#8B95A1] group-hover:text-[#3182F6] transition-colors" />
       </div>
     </a>
