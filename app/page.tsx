@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Plus } from "lucide-react";
 import initialData from "@/data/links.json";
 import { LinkItem, ProfileData, getChannelEmoji } from "@/types/link";
+import { addLinkToFirestore, getLinksFromFirestore } from "@/lib/firestore/links";
 
 // 재사용 컴포넌트 import
 import { TopAppBar } from "@/components/TopAppBar";
@@ -28,6 +29,7 @@ export default function MyLinkProfilePage() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [currentUrl, setCurrentUrl] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -37,7 +39,7 @@ export default function MyLinkProfilePage() {
     }, 2200);
   };
 
-  // 1. 로컬스토리지에서 프로필 및 링크 불러오기
+  // 1. 로컬스토리지 및 Firestore(users/anonymous/links)에서 프로필 및 링크 불러오기
   useEffect(() => {
     try {
       if (typeof window !== "undefined") {
@@ -54,11 +56,9 @@ export default function MyLinkProfilePage() {
       const savedLinks = localStorage.getItem("mylink_links");
       if (savedLinks) {
         const parsed = JSON.parse(savedLinks);
-        // 만약 이전 삭제 테스트 등으로 표준 링크가 8종 미만이거나 이모지가 누락된 경우 표준 8종 복원
         if (Array.isArray(parsed) && parsed.length >= 8 && parsed[0]?.emoji) {
           setLinks(parsed);
         } else {
-          // 표준 8종 채널로 복원 & 동기화
           setLinks(initialData.data.links);
           localStorage.setItem("mylink_links", JSON.stringify(initialData.data.links));
         }
@@ -70,6 +70,31 @@ export default function MyLinkProfilePage() {
     } finally {
       setIsLoaded(true);
     }
+
+    // Firestore users/anonymous/links 경로에서 링크 목록 조회 & 동기화
+    getLinksFromFirestore()
+      .then((firestoreLinks) => {
+        if (firestoreLinks && firestoreLinks.length > 0) {
+          setLinks((prevLinks) => {
+            const firestoreIds = new Set(firestoreLinks.map((l) => l.id));
+            const remaining = prevLinks.filter(
+              (p) =>
+                !firestoreIds.has(p.id) &&
+                !firestoreLinks.some((f) => f.url === p.url && f.title === p.title)
+            );
+            const merged = [...firestoreLinks, ...remaining];
+            try {
+              localStorage.setItem("mylink_links", JSON.stringify(merged));
+            } catch (err) {
+              console.error(err);
+            }
+            return merged;
+          });
+        }
+      })
+      .catch((err) => {
+        console.warn("Firestore 링크 목록 불러오기 실패:", err);
+      });
   }, []);
 
   // 2. 링크 변경 시 로컬스토리지에 저장
@@ -82,8 +107,8 @@ export default function MyLinkProfilePage() {
     }
   };
 
-  // 링크 추가 핸들러
-  const handleAddLink = ({
+  // 링크 추가 핸들러 (Firestore: users/anonymous/links 저장)
+  const handleAddLink = async ({
     title,
     subtitle,
     url,
@@ -140,8 +165,7 @@ export default function MyLinkProfilePage() {
       url: formattedUrl,
     });
 
-    const newLink: LinkItem = {
-      id: `link-${Date.now()}`,
+    const newLinkData: Omit<LinkItem, "id"> = {
       title,
       subtitle: subtitle || "바로가기",
       url: formattedUrl,
@@ -154,9 +178,23 @@ export default function MyLinkProfilePage() {
       createdAt: new Date().toISOString(),
     };
 
-    saveLinksToStorage([newLink, ...links]);
-    setShowAddModal(false);
-    triggerToast("새 링크가 성공적으로 추가되었어요");
+    setIsSubmitting(true);
+    try {
+      // 1. Firestore: users/anonymous/links 경로에 추가
+      const savedLink = await addLinkToFirestore(newLinkData);
+
+      // 2. React 로컬 상태 및 LocalStorage 동기화
+      const updated = [savedLink, ...links];
+      saveLinksToStorage(updated);
+
+      setShowAddModal(false);
+      triggerToast("새 링크가 Firestore에 저장되었어요");
+    } catch (err) {
+      console.error("Firestore 링크 추가 실패:", err);
+      triggerToast("링크 저장 중 오류가 발생했어요. 다시 시도해 주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // 링크 클릭 핸들러 (a 태그 target="_blank"로 자동 열림)
@@ -272,6 +310,7 @@ export default function MyLinkProfilePage() {
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onAddLink={handleAddLink}
+        isSubmitting={isSubmitting}
       />
 
       {/* 9. QR 코드 모달 */}

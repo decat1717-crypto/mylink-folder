@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics, isSupported, Analytics } from "firebase/analytics";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -14,6 +15,9 @@ const firebaseConfig = {
 // Initialize Firebase (Next.js SSR 및 Fast Refresh 중복 초기화 방지)
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
+// Initialize Cloud Firestore
+const db = getFirestore(app);
+
 // Analytics는 브라우저 환경에서만 동작하므로 SSR 안전 처리
 let analytics: Analytics | null = null;
 
@@ -25,4 +29,4 @@ if (typeof window !== "undefined") {
   });
 }
 
-export { app, analytics };
+export { app, db, analytics };

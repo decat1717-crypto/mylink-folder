@@ -203,7 +203,7 @@ export function AddLinkForm({
           disabled={isSubmitting}
           className="flex-1"
         >
-          추가하기
+          {isSubmitting ? "저장 중..." : "추가하기"}
         </Button>
       </div>
     </form>

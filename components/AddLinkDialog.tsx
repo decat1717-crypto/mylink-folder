@@ -8,13 +8,15 @@ import { AddLinkForm, type LinkFormValues } from "@/components/AddLinkForm";
 interface AddLinkDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddLink: (data: LinkFormValues) => void;
+  onAddLink: (data: LinkFormValues) => void | Promise<void>;
+  isSubmitting?: boolean;
 }
 
 export function AddLinkDialog({
   isOpen,
   onClose,
   onAddLink,
+  isSubmitting = false,
 }: AddLinkDialogProps) {
   useEffect(() => {
     if (isOpen) {
@@ -77,7 +79,7 @@ export function AddLinkDialog({
         </div>
 
         {/* 링크 추가 폼: 입력 칸 2개 (링크 제목, 링크 주소) + 추가하기 버튼 */}
-        <AddLinkForm onSubmit={handleSubmit} onCancel={onClose} />
+        <AddLinkForm onSubmit={handleSubmit} onCancel={onClose} isSubmitting={isSubmitting} />
       </div>
     </div>
   );
