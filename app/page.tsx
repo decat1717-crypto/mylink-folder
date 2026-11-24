@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Loader2, RefreshCw } from "lucide-react";
 import initialData from "@/data/links.json";
 import { LinkItem, ProfileData, getChannelEmoji } from "@/types/link";
-import { addLinkToFirestore, getLinksFromFirestore } from "@/lib/firestore/links";
+import {
+  addLinkToFirestore,
+  getLinksFromFirestore,
+  subscribeLinksFromFirestore,
+} from "@/lib/firestore/links";
 
 // 재사용 컴포넌트 import
 import { TopAppBar } from "@/components/TopAppBar";
@@ -19,7 +23,9 @@ import { Button } from "@/components/ui/button";
 
 export default function MyLinkProfilePage() {
   const [profile, setProfile] = useState<ProfileData>(initialData.data.profile);
-  const [links, setLinks] = useState<LinkItem[]>(initialData.data.links);
+  const [links, setLinks] = useState<LinkItem[]>([]);
+  const [isLoadingLinks, setIsLoadingLinks] = useState<boolean>(true);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -31,6 +37,9 @@ export default function MyLinkProfilePage() {
   const [currentUrl, setCurrentUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // 로딩/동기화 상태 통합 계산
+  const isSyncing = isSubmitting || isRefreshing || isLoadingLinks;
+
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
     setShowToast(true);
@@ -39,7 +48,7 @@ export default function MyLinkProfilePage() {
     }, 2200);
   };
 
-  // 1. 로컬스토리지 및 Firestore(users/anonymous/links)에서 프로필 및 링크 불러오기
+  // 1. 프로필 로드 및 Firestore(users/anonymous/links) 실시간 구독 (createdAt 최신순)
   useEffect(() => {
     try {
       if (typeof window !== "undefined") {
@@ -53,17 +62,13 @@ export default function MyLinkProfilePage() {
         localStorage.setItem("mylink_profile", JSON.stringify(initialData.data.profile));
       }
 
+      // 로컬스토리지에 캐시된 링크가 있다면 초기 표시용으로 로드
       const savedLinks = localStorage.getItem("mylink_links");
       if (savedLinks) {
         const parsed = JSON.parse(savedLinks);
-        if (Array.isArray(parsed) && parsed.length >= 8 && parsed[0]?.emoji) {
+        if (Array.isArray(parsed) && parsed.length > 0) {
           setLinks(parsed);
-        } else {
-          setLinks(initialData.data.links);
-          localStorage.setItem("mylink_links", JSON.stringify(initialData.data.links));
         }
-      } else {
-        localStorage.setItem("mylink_links", JSON.stringify(initialData.data.links));
       }
     } catch (e) {
       console.error("Failed to load from localStorage", e);
@@ -71,30 +76,43 @@ export default function MyLinkProfilePage() {
       setIsLoaded(true);
     }
 
-    // Firestore users/anonymous/links 경로에서 링크 목록 조회 & 동기화
-    getLinksFromFirestore()
-      .then((firestoreLinks) => {
-        if (firestoreLinks && firestoreLinks.length > 0) {
-          setLinks((prevLinks) => {
-            const firestoreIds = new Set(firestoreLinks.map((l) => l.id));
-            const remaining = prevLinks.filter(
-              (p) =>
-                !firestoreIds.has(p.id) &&
-                !firestoreLinks.some((f) => f.url === p.url && f.title === p.title)
-            );
-            const merged = [...firestoreLinks, ...remaining];
+    // Firestore users/anonymous/links 실시간 구독 (createdAt 최신순)
+    let isSubscribed = true;
+    const unsubscribe = subscribeLinksFromFirestore(
+      (firestoreLinks) => {
+        if (!isSubscribed) return;
+        setLinks(firestoreLinks);
+        setIsLoadingLinks(false);
+        try {
+          localStorage.setItem("mylink_links", JSON.stringify(firestoreLinks));
+        } catch (err) {
+          console.error("Failed to cache links", err);
+        }
+      },
+      (error) => {
+        console.warn("Firestore 실시간 구독 에러, 단발성 조회 시도:", error);
+        getLinksFromFirestore()
+          .then((firestoreLinks) => {
+            if (!isSubscribed) return;
+            setLinks(firestoreLinks);
+            setIsLoadingLinks(false);
             try {
-              localStorage.setItem("mylink_links", JSON.stringify(merged));
+              localStorage.setItem("mylink_links", JSON.stringify(firestoreLinks));
             } catch (err) {
               console.error(err);
             }
-            return merged;
+          })
+          .catch((fetchErr) => {
+            console.error("단발성 Firestore 조회 실패:", fetchErr);
+            setIsLoadingLinks(false);
           });
-        }
-      })
-      .catch((err) => {
-        console.warn("Firestore 링크 목록 불러오기 실패:", err);
-      });
+      }
+    );
+
+    return () => {
+      isSubscribed = false;
+      unsubscribe();
+    };
   }, []);
 
   // 2. 링크 변경 시 로컬스토리지에 저장
@@ -104,6 +122,27 @@ export default function MyLinkProfilePage() {
       localStorage.setItem("mylink_links", JSON.stringify(updatedLinks));
     } catch (e) {
       console.error("Failed to save links", e);
+    }
+  };
+
+  // 링크 목록 수동 새로고침 (Firestore 직접 재조회)
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      const freshLinks = await getLinksFromFirestore();
+      setLinks(freshLinks);
+      try {
+        localStorage.setItem("mylink_links", JSON.stringify(freshLinks));
+      } catch (err) {
+        console.error(err);
+      }
+      triggerToast("최신 링크 목록을 불러왔어요");
+    } catch (err) {
+      console.error("새로고침 실패:", err);
+      triggerToast("링크 갱신 중 문제가 발생했어요. 다시 시도해 주세요.");
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -183,9 +222,21 @@ export default function MyLinkProfilePage() {
       // 1. Firestore: users/anonymous/links 경로에 추가
       const savedLink = await addLinkToFirestore(newLinkData);
 
-      // 2. React 로컬 상태 및 LocalStorage 동기화
-      const updated = [savedLink, ...links];
-      saveLinksToStorage(updated);
+      // 2. React 로컬 상태 및 LocalStorage 즉시 갱신 (createdAt 기준 최신순 정렬)
+      setLinks((prev) => {
+        const filtered = prev.filter((item) => item.id !== savedLink.id);
+        const updated = [savedLink, ...filtered];
+        updated.sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+        );
+        try {
+          localStorage.setItem("mylink_links", JSON.stringify(updated));
+        } catch (e) {
+          console.error(e);
+        }
+        return updated;
+      });
 
       setShowAddModal(false);
       triggerToast("새 링크가 Firestore에 저장되었어요");
@@ -210,7 +261,7 @@ export default function MyLinkProfilePage() {
     }
   };
 
-  // 카테고리 필터링 및 핀 고정 정렬
+  // 카테고리 필터링 및 createdAt 최신순 정렬 (핀 고정 항목 우선)
   const filteredLinks = useMemo(() => {
     let result = links;
     if (selectedCategory !== "all") {
@@ -219,7 +270,7 @@ export default function MyLinkProfilePage() {
     return [...result].sort((a, b) => {
       if (a.isPinned && !b.isPinned) return -1;
       if (!a.isPinned && b.isPinned) return 1;
-      return 0;
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
     });
   }, [links, selectedCategory]);
 
@@ -231,6 +282,13 @@ export default function MyLinkProfilePage() {
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] text-[#191F28] font-pretendard pb-28">
+      {/* 0. 최상단 로딩 진행 바 (링크 로드, 새로고침, 링크 추가/저장 시 표시) */}
+      {isSyncing && (
+        <div className="fixed top-0 left-0 right-0 z-[60] h-[3px] bg-[#E8F3FF] overflow-hidden">
+          <div className="h-full bg-[#3182F6] animate-top-loader rounded-full shadow-[0_0_8px_rgba(49,130,246,0.6)]" />
+        </div>
+      )}
+
       {/* 1. 상단 앱바 (TDS TopApp Bar 56px) */}
       <TopAppBar
         handle={profile.handle}
@@ -250,28 +308,86 @@ export default function MyLinkProfilePage() {
           onSelectCategory={setSelectedCategory}
         />
 
-        {/* 4. 링크 섹션 헤더 & 링크 추가 버튼 */}
+        {/* 4. 링크 섹션 헤더 & 동기화 상태 & 링크 추가 버튼 */}
         <div className="flex items-center justify-between px-1 pt-1">
           <div className="flex items-center gap-2">
             <h2 className="text-[16px] font-bold text-[#191F28]">링크 목록</h2>
             <span className="text-[13px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3FF] text-[#3182F6]">
               {filteredLinks.length}개
             </span>
+            {isSyncing && (
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#3182F6] bg-[#E8F3FF] px-2.5 py-0.5 rounded-full animate-pulse transition-all">
+                <Loader2 className="w-3 h-3 animate-spin text-[#3182F6]" />
+                {isSubmitting
+                  ? "새 링크 추가 중..."
+                  : isRefreshing
+                  ? "목록 갱신 중..."
+                  : "최신 링크 불러오는 중..."}
+              </span>
+            )}
           </div>
-          <Button
-            type="button"
-            variant="tdsLightBlue"
-            size="s"
-            onClick={() => setShowAddModal(true)}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            링크 추가
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="tdsGhost"
+              size="icon-sm"
+              onClick={handleRefresh}
+              disabled={isSyncing}
+              aria-label="링크 목록 새로고침"
+              title="최신 링크 불러오기"
+              className="text-[#6B7684] hover:text-[#191F28] transition-colors disabled:opacity-40"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#3182F6]" : ""}`}
+              />
+            </Button>
+            <Button
+              type="button"
+              variant="tdsLightBlue"
+              size="s"
+              onClick={() => setShowAddModal(true)}
+              disabled={isSubmitting}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              링크 추가
+            </Button>
+          </div>
         </div>
 
-        {/* 5. 링크 카드 목록 (TDS ListRow 패턴, 개별 삭제 버튼 배제) */}
+        {/* 5. 링크 카드 목록 (TDS ListRow 패턴) */}
         <div className="space-y-3">
-          {filteredLinks.length === 0 ? (
+          {/* 이미 캐시된 링크가 있을 때 백그라운드 갱신 중 인디케이터 */}
+          {links.length > 0 && (isLoadingLinks || isRefreshing) && (
+            <div className="flex items-center justify-center gap-2 py-1.5 px-3 rounded-full bg-[#E8F3FF]/70 text-[#3182F6] text-[12px] font-medium mx-auto w-fit animate-in fade-in duration-200">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>최신 링크 목록을 동기화하고 있어요...</span>
+            </div>
+          )}
+
+          {isLoadingLinks && links.length === 0 ? (
+            /* TDS 스타일 스켈레톤 로딩 */
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="bg-white rounded-[20px] border border-[#E5E8EB] p-4 flex items-center justify-between animate-pulse"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#F2F4F6]" />
+                    <div className="space-y-2">
+                      <div className="w-32 h-4 bg-[#F2F4F6] rounded-md" />
+                      <div className="w-48 h-3 bg-[#F2F4F6] rounded-md" />
+                    </div>
+                  </div>
+                  <div className="w-5 h-5 rounded-full bg-[#F2F4F6]" />
+                </div>
+              ))}
+              <div className="flex items-center justify-center gap-2 py-3 text-[13px] text-[#6B7684]">
+                <Loader2 className="w-4 h-4 text-[#3182F6] animate-spin" />
+                <span>Firestore에서 최신 링크를 불러오는 중이에요...</span>
+              </div>
+            </div>
+          ) : filteredLinks.length === 0 ? (
             <div className="bg-white rounded-[20px] border border-[#E5E8EB] p-10 text-center space-y-2">
               <p className="text-[15px] font-semibold text-[#191F28]">
                 등록된 링크가 없어요

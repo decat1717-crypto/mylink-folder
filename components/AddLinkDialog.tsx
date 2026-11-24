@@ -21,7 +21,7 @@ export function AddLinkDialog({
   useEffect(() => {
     if (isOpen) {
       const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
+        if (e.key === "Escape" && !isSubmitting) {
           onClose();
         }
       };
@@ -33,12 +33,12 @@ export function AddLinkDialog({
         document.body.style.overflow = "unset";
       };
     }
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isSubmitting]);
 
   if (!isOpen) return null;
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
+    if (e.target === e.currentTarget && !isSubmitting) {
       onClose();
     }
   };
@@ -55,7 +55,14 @@ export function AddLinkDialog({
       onClick={handleBackdropClick}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-[400px] bg-white rounded-[24px] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-[400px] bg-white rounded-[24px] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 overflow-hidden">
+        {/* 저장 중 상단 인디케이터 바 */}
+        {isSubmitting && (
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#E8F3FF] overflow-hidden">
+            <div className="h-full bg-[#3182F6] animate-top-loader rounded-full" />
+          </div>
+        )}
+
         {/* 상단 헤더 */}
         <div className="flex items-center justify-between pb-2 border-b border-[#F2F4F6]">
           <div>
@@ -71,8 +78,9 @@ export function AddLinkDialog({
             variant="tdsGhost"
             size="icon-sm"
             onClick={onClose}
+            disabled={isSubmitting}
             aria-label="닫기"
-            className="-mr-1 text-[#8B95A1] hover:text-[#191F28]"
+            className="-mr-1 text-[#8B95A1] hover:text-[#191F28] disabled:opacity-30 disabled:pointer-events-none"
           >
             <X className="w-5 h-5" />
           </Button>

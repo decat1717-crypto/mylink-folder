@@ -8,6 +8,7 @@ import {
   orderBy,
   serverTimestamp,
   Timestamp,
+  onSnapshot,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { LinkItem } from "@/types/link";
@@ -22,6 +23,36 @@ export const getLinksCollectionRef = () =>
 
 export const getLinkDocRef = (linkId: string) =>
   doc(db, USERS_COLLECTION, ANONYMOUS_DOC, LINKS_SUBCOLLECTION, linkId);
+
+/**
+ * Firestore 문서 데이터를 LinkItem 인터페이스로 변환합니다.
+ */
+function mapDocToLinkItem(docSnap: any): LinkItem {
+  const data = docSnap.data();
+  let createdAtStr = new Date().toISOString();
+
+  if (typeof data.createdAt === "string") {
+    createdAtStr = data.createdAt;
+  } else if (data.createdAt instanceof Timestamp) {
+    createdAtStr = data.createdAt.toDate().toISOString();
+  } else if (data.serverCreatedAt instanceof Timestamp) {
+    createdAtStr = data.serverCreatedAt.toDate().toISOString();
+  }
+
+  return {
+    id: docSnap.id,
+    title: data.title || "",
+    subtitle: data.subtitle || "",
+    url: data.url || "",
+    category: data.category || "social",
+    icon: data.icon || "ArrowUpRight",
+    emoji: data.emoji || "🔗",
+    isPinned: Boolean(data.isPinned),
+    isActive: data.isActive !== false,
+    clicks: data.clicks || 0,
+    createdAt: createdAtStr,
+  };
+}
 
 /**
  * 새 링크를 Firestore users/anonymous/links 경로에 추가합니다.
@@ -50,11 +81,12 @@ export async function addLinkToFirestore(
   return {
     ...linkData,
     id: docRef.id,
+    createdAt: docToSave.createdAt,
   };
 }
 
 /**
- * Firestore users/anonymous/links 경로에서 링크 목록을 조회합니다.
+ * Firestore users/anonymous/links 경로에서 링크 목록을 조회합니다. (createdAt 기준 최신순 정렬)
  */
 export async function getLinksFromFirestore(): Promise<LinkItem[]> {
   const colRef = getLinksCollectionRef();
@@ -63,52 +95,74 @@ export async function getLinksFromFirestore(): Promise<LinkItem[]> {
     const q = query(colRef, orderBy("createdAt", "desc"));
     const snapshot = await getDocs(q);
 
-    return snapshot.docs.map((docSnap) => {
-      const data = docSnap.data();
-      let createdAtStr = new Date().toISOString();
-
-      if (typeof data.createdAt === "string") {
-        createdAtStr = data.createdAt;
-      } else if (data.createdAt instanceof Timestamp) {
-        createdAtStr = data.createdAt.toDate().toISOString();
-      } else if (data.serverCreatedAt instanceof Timestamp) {
-        createdAtStr = data.serverCreatedAt.toDate().toISOString();
-      }
-
-      return {
-        id: docSnap.id,
-        title: data.title || "",
-        subtitle: data.subtitle || "",
-        url: data.url || "",
-        category: data.category || "social",
-        icon: data.icon || "ArrowUpRight",
-        emoji: data.emoji || "🔗",
-        isPinned: Boolean(data.isPinned),
-        isActive: data.isActive !== false,
-        clicks: data.clicks || 0,
-        createdAt: createdAtStr,
-      } as LinkItem;
-    });
+    const items = snapshot.docs.map(mapDocToLinkItem);
+    items.sort(
+      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    );
+    return items;
   } catch (err) {
     // orderBy 실패 시 fallback (인덱스 미설정 등 대비)
     console.warn("Firestore ordered query failed, falling back to simple getDocs", err);
     const snapshot = await getDocs(colRef);
-    return snapshot.docs.map((docSnap) => {
-      const data = docSnap.data();
-      return {
-        id: docSnap.id,
-        title: data.title || "",
-        subtitle: data.subtitle || "",
-        url: data.url || "",
-        category: data.category || "social",
-        icon: data.icon || "ArrowUpRight",
-        emoji: data.emoji || "🔗",
-        isPinned: Boolean(data.isPinned),
-        isActive: data.isActive !== false,
-        clicks: data.clicks || 0,
-        createdAt: typeof data.createdAt === "string" ? data.createdAt : new Date().toISOString(),
-      } as LinkItem;
-    });
+    const items = snapshot.docs.map(mapDocToLinkItem);
+    items.sort(
+      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    );
+    return items;
+  }
+}
+
+/**
+ * Firestore users/anonymous/links 컬렉션을 실시간으로 구독합니다. (createdAt 내림차순 정렬)
+ * 링크가 추가되거나 변경되면 콜백이 즉시 호출되어 목록을 최신 상태로 유지합니다.
+ * @returns 구독 해제 함수(unsubscribe)
+ */
+export function subscribeLinksFromFirestore(
+  onUpdate: (links: LinkItem[]) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const colRef = getLinksCollectionRef();
+
+  try {
+    const q = query(colRef, orderBy("createdAt", "desc"));
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const items = snapshot.docs.map(mapDocToLinkItem);
+        items.sort(
+          (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+        );
+        onUpdate(items);
+      },
+      (err) => {
+        console.warn("Firestore onSnapshot with orderBy failed, falling back without orderBy:", err);
+        try {
+          const fallbackUnsub = onSnapshot(
+            colRef,
+            (snapshot) => {
+              const items = snapshot.docs.map(mapDocToLinkItem);
+              items.sort(
+                (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+              );
+              onUpdate(items);
+            },
+            (fallbackErr) => {
+              console.error("Firestore onSnapshot fallback failed:", fallbackErr);
+              if (onError) onError(fallbackErr);
+            }
+          );
+          return fallbackUnsub;
+        } catch (innerErr: any) {
+          if (onError) onError(innerErr);
+        }
+      }
+    );
+
+    return unsubscribe;
+  } catch (err: any) {
+    console.error("Failed to subscribe to Firestore links:", err);
+    if (onError) onError(err);
+    return () => {};
   }
 }
 

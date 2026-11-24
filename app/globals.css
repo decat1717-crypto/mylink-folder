@@ -379,3 +379,14 @@
   background: var(--tds-grey-300);
   border-radius: 9999px;
 }
+
+/* 상단 프로그레스 바 애니메이션 */
+@keyframes top-loader {
+  0% { transform: translateX(-100%); width: 40%; }
+  50% { transform: translateX(30%); width: 70%; }
+  100% { transform: translateX(100%); width: 40%; }
+}
+
+.animate-top-loader {
+  animation: top-loader 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

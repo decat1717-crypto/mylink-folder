@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { linkFormSchema, normalizeUrl, type LinkFormValues } from "@/lib/validations/link";
@@ -122,6 +122,7 @@ export function AddLinkForm({
             value={title}
             onChange={handleTitleChange}
             onBlur={() => handleBlur("title")}
+            disabled={isSubmitting}
             className={
               isTitleError
                 ? "border-[#F04452] bg-[#FFF5F5] focus:border-[#F04452]"
@@ -159,6 +160,7 @@ export function AddLinkForm({
             value={url}
             onChange={handleUrlChange}
             onBlur={() => handleBlur("url")}
+            disabled={isSubmitting}
             className={
               isUrlError
                 ? "border-[#F04452] bg-[#FFF5F5] focus:border-[#F04452]"
@@ -191,6 +193,7 @@ export function AddLinkForm({
             variant="tdsSecondary"
             size="l"
             onClick={onCancel}
+            disabled={isSubmitting}
             className="flex-1"
           >
             취소
@@ -203,7 +206,14 @@ export function AddLinkForm({
           disabled={isSubmitting}
           className="flex-1"
         >
-          {isSubmitting ? "저장 중..." : "추가하기"}
+          {isSubmitting ? (
+            <span className="flex items-center justify-center gap-1.5 font-bold">
+              <Loader2 className="w-4 h-4 animate-spin text-white" />
+              추가하는 중...
+            </span>
+          ) : (
+            "추가하기"
+          )}
         </Button>
       </div>
     </form>
