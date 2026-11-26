@@ -27,6 +27,8 @@ const buttonVariants = cva(
           "bg-[#E8F3FF] text-[#3182F6] hover:bg-[#D1E6FF] active:bg-[#B8DAFF] font-semibold",
         tdsGhost:
           "text-[#4E5968] hover:bg-[#F2F4F6] active:bg-[#E5E8EB] rounded-full",
+        tdsDanger:
+          "bg-[#F04452] text-white hover:bg-[#DE3442] active:bg-[#C92936] shadow-sm font-bold",
         tdsDestructiveGhost:
           "text-[#B0B8C1] hover:text-[#F04452] hover:bg-[#FEECEE] rounded-full",
       },

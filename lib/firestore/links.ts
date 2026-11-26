@@ -3,6 +3,7 @@ import {
   addDoc,
   getDocs,
   deleteDoc,
+  updateDoc,
   doc,
   query,
   orderBy,
@@ -164,6 +165,29 @@ export function subscribeLinksFromFirestore(
     if (onError) onError(err);
     return () => {};
   }
+}
+
+/**
+ * Firestore users/anonymous/links 경로의 특정 링크를 수정합니다.
+ */
+export async function updateLinkInFirestore(
+  linkId: string,
+  updateData: Partial<Omit<LinkItem, "id">>
+): Promise<void> {
+  const docRef = getLinkDocRef(linkId);
+  const dataToUpdate: Record<string, any> = {
+    ...updateData,
+    updatedAt: serverTimestamp(),
+  };
+
+  // undefined 값 제거 (Firestore는 undefined 필드 허용 안 함)
+  Object.keys(dataToUpdate).forEach((key) => {
+    if (dataToUpdate[key] === undefined) {
+      delete dataToUpdate[key];
+    }
+  });
+
+  await updateDoc(docRef, dataToUpdate);
 }
 
 /**

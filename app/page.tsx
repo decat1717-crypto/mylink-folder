@@ -8,6 +8,8 @@ import {
   addLinkToFirestore,
   getLinksFromFirestore,
   subscribeLinksFromFirestore,
+  updateLinkInFirestore,
+  deleteLinkFromFirestore,
 } from "@/lib/firestore/links";
 
 // 재사용 컴포넌트 import
@@ -16,10 +18,64 @@ import { ProfileCard } from "@/components/ProfileCard";
 import { CategoryChips } from "@/components/CategoryChips";
 import { LinkCard } from "@/components/LinkCard";
 import { AddLinkDialog } from "@/components/AddLinkDialog";
+import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { QrModal } from "@/components/QrModal";
 import { FloatingCTA } from "@/components/FloatingCTA";
 import { ToastFeedback } from "@/components/ToastFeedback";
 import { Button } from "@/components/ui/button";
+import { linkFormSchema } from "@/lib/validations/link";
+
+/**
+ * URL과 카테고리, 제목에 맞는 아이콘 및 이모티콘을 유추하는 헬퍼 함수
+ */
+function inferLinkMetadata(url: string, title: string, category?: string) {
+  let formattedUrl = url.trim();
+  if (!/^https?:\/\//i.test(formattedUrl) && !/^mailto:/i.test(formattedUrl)) {
+    formattedUrl = "https://" + formattedUrl;
+  }
+
+  let defaultIcon = "ArrowUpRight";
+  let finalCategory = category || "social";
+  const lower = formattedUrl.toLowerCase();
+  if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
+    defaultIcon = "Youtube";
+    if (!category) finalCategory = "social";
+  } else if (lower.includes("instagram.com")) {
+    defaultIcon = "Instagram";
+    if (!category) finalCategory = "social";
+  } else if (lower.includes("github.com")) {
+    defaultIcon = "Github";
+    if (!category) finalCategory = "dev";
+  } else if (
+    lower.includes("brunch.co.kr") ||
+    lower.includes("tistory.com") ||
+    lower.includes("blog.naver.com") ||
+    lower.includes("medium.com")
+  ) {
+    defaultIcon = "BookOpen";
+    if (!category) finalCategory = "blog";
+  } else if (lower.includes("notion.site") || lower.includes("notion.so")) {
+    defaultIcon = "FolderGit2";
+    if (!category) finalCategory = "portfolio";
+  } else if (lower.includes("open.kakao.com") || lower.includes("discord")) {
+    defaultIcon = "MessageCircle";
+    if (!category) finalCategory = "community";
+  } else if (category === "social") defaultIcon = "ArrowUpRight";
+  else if (category === "portfolio") defaultIcon = "FolderGit2";
+  else if (category === "blog") defaultIcon = "BookOpen";
+  else if (category === "dev") defaultIcon = "Github";
+  else if (category === "newsletter") defaultIcon = "Mail";
+  else if (category === "community") defaultIcon = "MessageCircle";
+  else if (category === "contact") defaultIcon = "Coffee";
+
+  const emoji = getChannelEmoji({
+    title,
+    category: finalCategory,
+    url: formattedUrl,
+  });
+
+  return { formattedUrl, defaultIcon, finalCategory, emoji };
+}
 
 export default function MyLinkProfilePage() {
   const [profile, setProfile] = useState<ProfileData>(initialData.data.profile);
@@ -37,8 +93,13 @@ export default function MyLinkProfilePage() {
   const [currentUrl, setCurrentUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // 삭제 확인 모달 상태
+  const [itemToDelete, setItemToDelete] = useState<LinkItem | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   // 로딩/동기화 상태 통합 계산
-  const isSyncing = isSubmitting || isRefreshing || isLoadingLinks;
+  const isSyncing = isSubmitting || isRefreshing || isLoadingLinks || isDeleting;
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -158,59 +219,15 @@ export default function MyLinkProfilePage() {
     subtitle?: string;
     category?: string;
   }) => {
-    let formattedUrl = url.trim();
-    if (!/^https?:\/\//i.test(formattedUrl) && !/^mailto:/i.test(formattedUrl)) {
-      formattedUrl = "https://" + formattedUrl;
-    }
-
-    // URL 및 카테고리에 맞는 기본 아이콘 및 카테고리 유추
-    let defaultIcon = "ArrowUpRight";
-    let finalCategory = category || "social";
-    const lower = formattedUrl.toLowerCase();
-    if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
-      defaultIcon = "Youtube";
-      if (!category) finalCategory = "social";
-    } else if (lower.includes("instagram.com")) {
-      defaultIcon = "Instagram";
-      if (!category) finalCategory = "social";
-    } else if (lower.includes("github.com")) {
-      defaultIcon = "Github";
-      if (!category) finalCategory = "dev";
-    } else if (
-      lower.includes("brunch.co.kr") ||
-      lower.includes("tistory.com") ||
-      lower.includes("blog.naver.com") ||
-      lower.includes("medium.com")
-    ) {
-      defaultIcon = "BookOpen";
-      if (!category) finalCategory = "blog";
-    } else if (lower.includes("notion.site") || lower.includes("notion.so")) {
-      defaultIcon = "FolderGit2";
-      if (!category) finalCategory = "portfolio";
-    } else if (lower.includes("open.kakao.com") || lower.includes("discord")) {
-      defaultIcon = "MessageCircle";
-      if (!category) finalCategory = "community";
-    } else if (category === "social") defaultIcon = "ArrowUpRight";
-    else if (category === "portfolio") defaultIcon = "FolderGit2";
-    else if (category === "blog") defaultIcon = "BookOpen";
-    else if (category === "dev") defaultIcon = "Github";
-    else if (category === "newsletter") defaultIcon = "Mail";
-    else if (category === "community") defaultIcon = "MessageCircle";
-    else if (category === "contact") defaultIcon = "Coffee";
-
-    const emoji = getChannelEmoji({
-      title,
-      category: finalCategory,
-      url: formattedUrl,
-    });
+    const meta = inferLinkMetadata(url, title, category);
 
     const newLinkData: Omit<LinkItem, "id"> = {
       title,
       subtitle: subtitle || "바로가기",
-      url: formattedUrl,
-      category: finalCategory,
-      icon: defaultIcon,
-      emoji,
+      url: meta.formattedUrl,
+      category: meta.finalCategory,
+      icon: meta.defaultIcon,
+      emoji: meta.emoji,
       isPinned: false,
       isActive: true,
       clicks: 0,
@@ -245,6 +262,98 @@ export default function MyLinkProfilePage() {
       triggerToast("링크 저장 중 오류가 발생했어요. 다시 시도해 주세요.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // 링크 수정 핸들러 (인라인 편집 시 호출 -> Firestore: users/anonymous/links/{id} 갱신)
+  const handleUpdateLink = async (
+    id: string,
+    values: { title: string; url: string }
+  ) => {
+    // 0. linkFormSchema를 통한 엄격한 서버/부모 레벨 검증
+    const validationResult = linkFormSchema.safeParse(values);
+    if (!validationResult.success) {
+      const firstErrorMessage =
+        validationResult.error.issues[0]?.message ||
+        "올바른 링크 제목과 웹사이트 주소를 입력해 주세요.";
+      triggerToast(firstErrorMessage);
+      throw new Error(firstErrorMessage);
+    }
+
+    const existing = links.find((l) => l.id === id);
+    const meta = inferLinkMetadata(
+      validationResult.data.url,
+      validationResult.data.title,
+      existing?.category
+    );
+
+    const updatePayload = {
+      title: validationResult.data.title,
+      url: meta.formattedUrl,
+      category: meta.finalCategory,
+      icon: meta.defaultIcon,
+      emoji: meta.emoji,
+    };
+
+    try {
+      // 1. Firestore: users/anonymous/links 경로의 해당 문서 수정
+      await updateLinkInFirestore(id, updatePayload);
+
+      // 2. React 로컬 상태 및 LocalStorage 즉시 갱신
+      setLinks((prev) => {
+        const updated = prev.map((item) =>
+          item.id === id ? { ...item, ...updatePayload } : item
+        );
+        try {
+          localStorage.setItem("mylink_links", JSON.stringify(updated));
+        } catch (e) {
+          console.error(e);
+        }
+        return updated;
+      });
+
+      triggerToast("링크 정보가 수정되었어요");
+    } catch (err) {
+      console.error("Firestore 링크 수정 실패:", err);
+      triggerToast("링크 수정 중 오류가 발생했어요. 다시 시도해 주세요.");
+      throw err;
+    }
+  };
+
+  // 링크 삭제 모달 요청 핸들러
+  const handleDeleteRequest = (item: LinkItem) => {
+    setItemToDelete(item);
+    setShowDeleteModal(true);
+  };
+
+  // 링크 삭제 확정 핸들러 (Firestore: users/anonymous/links/{id} 삭제)
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      // 1. Firestore에서 삭제
+      await deleteLinkFromFirestore(itemToDelete.id);
+
+      // 2. React 로컬 상태 및 LocalStorage 즉시 갱신
+      setLinks((prev) => {
+        const updated = prev.filter((item) => item.id !== itemToDelete.id);
+        try {
+          localStorage.setItem("mylink_links", JSON.stringify(updated));
+        } catch (e) {
+          console.error(e);
+        }
+        return updated;
+      });
+
+      setShowDeleteModal(false);
+      setItemToDelete(null);
+      triggerToast("링크가 삭제되었어요");
+    } catch (err) {
+      console.error("Firestore 링크 삭제 실패:", err);
+      triggerToast("링크 삭제 중 오류가 발생했어요. 다시 시도해 주세요.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -402,6 +511,8 @@ export default function MyLinkProfilePage() {
                 key={item.id}
                 item={item}
                 onOpen={handleOpenLink}
+                onUpdate={handleUpdateLink}
+                onDeleteRequest={handleDeleteRequest}
               />
             ))
           )}
@@ -429,14 +540,28 @@ export default function MyLinkProfilePage() {
         isSubmitting={isSubmitting}
       />
 
-      {/* 9. QR 코드 모달 */}
+      {/* 9. 삭제 확인 모달 */}
+      <DeleteConfirmModal
+        isOpen={showDeleteModal}
+        linkTitle={itemToDelete?.title || ""}
+        onClose={() => {
+          if (!isDeleting) {
+            setShowDeleteModal(false);
+            setItemToDelete(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+        isDeleting={isDeleting}
+      />
+
+      {/* 10. QR 코드 모달 */}
       <QrModal
         isOpen={showQrModal}
         onClose={() => setShowQrModal(false)}
         shareUrl={currentUrl}
       />
 
-      {/* 10. 토스트 알림 */}
+      {/* 11. 토스트 알림 */}
       <ToastFeedback show={showToast} message={toastMessage} />
     </div>
   );
