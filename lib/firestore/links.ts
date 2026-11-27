@@ -2,6 +2,8 @@ import {
   collection,
   addDoc,
   getDocs,
+  getDoc,
+  setDoc,
   deleteDoc,
   updateDoc,
   doc,
@@ -11,19 +13,35 @@ import {
   Timestamp,
   onSnapshot,
 } from "firebase/firestore";
+import { User } from "firebase/auth";
 import { db } from "@/lib/firebase";
-import { LinkItem } from "@/types/link";
+import { LinkItem, UserProfile } from "@/types/link";
 
-// Firestore 저장 경로: users/anonymous/links
+// Firestore 기본 컬렉션 상수
 export const USERS_COLLECTION = "users";
-export const ANONYMOUS_DOC = "anonymous";
+export const DEFAULT_USER_DOC = "anonymous";
 export const LINKS_SUBCOLLECTION = "links";
 
-export const getLinksCollectionRef = () =>
-  collection(db, USERS_COLLECTION, ANONYMOUS_DOC, LINKS_SUBCOLLECTION);
+/**
+ * 유저별 링크 컬렉션 레퍼런스 반환
+ * 경로: users/{userId}/links
+ */
+export const getLinksCollectionRef = (userId: string = DEFAULT_USER_DOC) =>
+  collection(db, USERS_COLLECTION, userId, LINKS_SUBCOLLECTION);
 
-export const getLinkDocRef = (linkId: string) =>
-  doc(db, USERS_COLLECTION, ANONYMOUS_DOC, LINKS_SUBCOLLECTION, linkId);
+/**
+ * 특정 링크 문서 레퍼런스 반환
+ * 경로: users/{userId}/links/{linkId}
+ */
+export const getLinkDocRef = (userId: string = DEFAULT_USER_DOC, linkId: string) =>
+  doc(db, USERS_COLLECTION, userId, LINKS_SUBCOLLECTION, linkId);
+
+/**
+ * 유저 프로필 문서 레퍼런스 반환
+ * 경로: users/{userId}
+ */
+export const getUserDocRef = (userId: string) =>
+  doc(db, USERS_COLLECTION, userId);
 
 /**
  * Firestore 문서 데이터를 LinkItem 인터페이스로 변환합니다.
@@ -56,12 +74,128 @@ function mapDocToLinkItem(docSnap: any): LinkItem {
 }
 
 /**
- * 새 링크를 Firestore users/anonymous/links 경로에 추가합니다.
+ * Firestore users/{user.uid} 에 구글 로그인 유저 프로필을 동기화하고 가져옵니다.
+ */
+export async function syncUserProfileToFirestore(user: User): Promise<UserProfile> {
+  const userDocRef = getUserDocRef(user.uid);
+  const snap = await getDoc(userDocRef);
+
+  // display name 및 handle은 이메일 앞부분(아이디) 사용
+  const emailPrefix = user.email ? user.email.split("@")[0] : null;
+  const defaultDisplayName = emailPrefix || user.displayName || "크리에이터";
+  const defaultHandle = emailPrefix
+    ? emailPrefix.toLowerCase().replace(/[^a-z0-9_]/g, "")
+    : user.uid.slice(0, 8);
+
+  if (!snap.exists()) {
+    // 최초 로그인: 신규 유저 프로필 문서 생성
+    const newProfile: UserProfile = {
+      uid: user.uid,
+      email: user.email,
+      displayName: defaultDisplayName,
+      photoURL: user.photoURL,
+      handle: defaultHandle || "creator",
+      tagline: "나만의 멋진 링크를 모아두는 공간이에요",
+      bio: "반가워요! 제 모든 활동 채널을 한곳에서 확인해보세요.",
+      badgeText: "실시간 동기화 중",
+      location: "대한민국",
+      createdAt: new Date().toISOString(),
+    };
+
+    await setDoc(userDocRef, {
+      ...newProfile,
+      serverCreatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    return newProfile;
+  } else {
+    // 기존 유저: 최신 인증 정보 및 이메일 기반 display name 동기화
+    const existing = snap.data();
+    const updatedData: Partial<UserProfile> = {
+      email: user.email || existing.email,
+      displayName: defaultDisplayName,
+      photoURL: user.photoURL || existing.photoURL,
+    };
+
+    await updateDoc(userDocRef, {
+      ...updatedData,
+      lastLoginAt: serverTimestamp(),
+    });
+
+    return {
+      uid: user.uid,
+      email: updatedData.email ?? existing.email,
+      displayName: updatedData.displayName ?? defaultDisplayName,
+      photoURL: updatedData.photoURL ?? existing.photoURL,
+      handle: existing.handle || defaultHandle,
+      tagline: existing.tagline || "나만의 멋진 링크를 모아두는 공간이에요",
+      bio: existing.bio || "반가워요! 제 모든 활동 채널을 한곳에서 확인해보세요.",
+      badgeText: existing.badgeText || "실시간 동기화 중",
+      location: existing.location || "대한민국",
+      createdAt: existing.createdAt || new Date().toISOString(),
+    };
+  }
+}
+
+/**
+ * Firestore users/{userId} 경로에서 유저 프로필을 조회합니다.
+ */
+export async function getUserProfileFromFirestore(userId: string): Promise<UserProfile | null> {
+  try {
+    const userDocRef = getUserDocRef(userId);
+    const snap = await getDoc(userDocRef);
+    if (!snap.exists()) return null;
+    return snap.data() as UserProfile;
+  } catch (error) {
+    console.error("Failed to fetch user profile:", error);
+    return null;
+  }
+}
+
+/**
+ * Firestore users/{userId} 경로의 유저 프로필을 실시간 구독합니다.
+ */
+export function subscribeUserProfileFromFirestore(
+  userId: string,
+  onUpdate: (profile: UserProfile | null) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const userDocRef = getUserDocRef(userId);
+  return onSnapshot(
+    userDocRef,
+    (snap) => {
+      if (snap.exists()) {
+        onUpdate(snap.data() as UserProfile);
+      } else {
+        onUpdate(null);
+      }
+    },
+    (err) => {
+      console.warn("Failed to subscribe user profile:", err);
+      if (onError) onError(err);
+    }
+  );
+}
+
+/**
+ * 새 링크를 Firestore users/{userId}/links 경로에 추가합니다.
  */
 export async function addLinkToFirestore(
   linkData: Omit<LinkItem, "id">
+): Promise<LinkItem>;
+export async function addLinkToFirestore(
+  userId: string,
+  linkData: Omit<LinkItem, "id">
+): Promise<LinkItem>;
+export async function addLinkToFirestore(
+  userIdOrLink: string | Omit<LinkItem, "id">,
+  maybeLinkData?: Omit<LinkItem, "id">
 ): Promise<LinkItem> {
-  const colRef = getLinksCollectionRef();
+  const userId = typeof userIdOrLink === "string" ? userIdOrLink : DEFAULT_USER_DOC;
+  const linkData = typeof userIdOrLink === "string" ? maybeLinkData! : userIdOrLink;
+
+  const colRef = getLinksCollectionRef(userId);
 
   const docToSave = {
     title: linkData.title,
@@ -87,10 +221,12 @@ export async function addLinkToFirestore(
 }
 
 /**
- * Firestore users/anonymous/links 경로에서 링크 목록을 조회합니다. (createdAt 기준 최신순 정렬)
+ * Firestore users/{userId}/links 경로에서 링크 목록을 조회합니다. (createdAt 기준 최신순 정렬)
  */
-export async function getLinksFromFirestore(): Promise<LinkItem[]> {
-  const colRef = getLinksCollectionRef();
+export async function getLinksFromFirestore(
+  userId: string = DEFAULT_USER_DOC
+): Promise<LinkItem[]> {
+  const colRef = getLinksCollectionRef(userId);
 
   try {
     const q = query(colRef, orderBy("createdAt", "desc"));
@@ -102,7 +238,6 @@ export async function getLinksFromFirestore(): Promise<LinkItem[]> {
     );
     return items;
   } catch (err) {
-    // orderBy 실패 시 fallback (인덱스 미설정 등 대비)
     console.warn("Firestore ordered query failed, falling back to simple getDocs", err);
     const snapshot = await getDocs(colRef);
     const items = snapshot.docs.map(mapDocToLinkItem);
@@ -114,15 +249,36 @@ export async function getLinksFromFirestore(): Promise<LinkItem[]> {
 }
 
 /**
- * Firestore users/anonymous/links 컬렉션을 실시간으로 구독합니다. (createdAt 내림차순 정렬)
- * 링크가 추가되거나 변경되면 콜백이 즉시 호출되어 목록을 최신 상태로 유지합니다.
- * @returns 구독 해제 함수(unsubscribe)
+ * Firestore users/{userId}/links 컬렉션을 실시간으로 구독합니다. (createdAt 내림차순 정렬)
  */
 export function subscribeLinksFromFirestore(
   onUpdate: (links: LinkItem[]) => void,
   onError?: (error: Error) => void
+): () => void;
+export function subscribeLinksFromFirestore(
+  userId: string,
+  onUpdate: (links: LinkItem[]) => void,
+  onError?: (error: Error) => void
+): () => void;
+export function subscribeLinksFromFirestore(
+  userIdOrCallback: string | ((links: LinkItem[]) => void),
+  callbackOrError?: ((links: LinkItem[]) => void) | ((error: Error) => void),
+  maybeOnError?: (error: Error) => void
 ): () => void {
-  const colRef = getLinksCollectionRef();
+  let userId = DEFAULT_USER_DOC;
+  let onUpdate: (links: LinkItem[]) => void;
+  let onError: ((error: Error) => void) | undefined;
+
+  if (typeof userIdOrCallback === "string") {
+    userId = userIdOrCallback;
+    onUpdate = callbackOrError as (links: LinkItem[]) => void;
+    onError = maybeOnError;
+  } else {
+    onUpdate = userIdOrCallback;
+    onError = callbackOrError as (error: Error) => void;
+  }
+
+  const colRef = getLinksCollectionRef(userId);
 
   try {
     const q = query(colRef, orderBy("createdAt", "desc"));
@@ -168,19 +324,41 @@ export function subscribeLinksFromFirestore(
 }
 
 /**
- * Firestore users/anonymous/links 경로의 특정 링크를 수정합니다.
+ * Firestore users/{userId}/links 경로의 특정 링크를 수정합니다.
  */
 export async function updateLinkInFirestore(
   linkId: string,
   updateData: Partial<Omit<LinkItem, "id">>
+): Promise<void>;
+export async function updateLinkInFirestore(
+  userId: string,
+  linkId: string,
+  updateData: Partial<Omit<LinkItem, "id">>
+): Promise<void>;
+export async function updateLinkInFirestore(
+  userIdOrLinkId: string,
+  linkIdOrUpdateData: string | Partial<Omit<LinkItem, "id">>,
+  maybeUpdateData?: Partial<Omit<LinkItem, "id">>
 ): Promise<void> {
-  const docRef = getLinkDocRef(linkId);
+  let userId = DEFAULT_USER_DOC;
+  let linkId: string;
+  let updateData: Partial<Omit<LinkItem, "id">>;
+
+  if (maybeUpdateData !== undefined) {
+    userId = userIdOrLinkId;
+    linkId = linkIdOrUpdateData as string;
+    updateData = maybeUpdateData;
+  } else {
+    linkId = userIdOrLinkId;
+    updateData = linkIdOrUpdateData as Partial<Omit<LinkItem, "id">>;
+  }
+
+  const docRef = getLinkDocRef(userId, linkId);
   const dataToUpdate: Record<string, any> = {
     ...updateData,
     updatedAt: serverTimestamp(),
   };
 
-  // undefined 값 제거 (Firestore는 undefined 필드 허용 안 함)
   Object.keys(dataToUpdate).forEach((key) => {
     if (dataToUpdate[key] === undefined) {
       delete dataToUpdate[key];
@@ -191,9 +369,20 @@ export async function updateLinkInFirestore(
 }
 
 /**
- * Firestore users/anonymous/links 경로에서 링크를 삭제합니다.
+ * Firestore users/{userId}/links 경로에서 링크를 삭제합니다.
  */
-export async function deleteLinkFromFirestore(linkId: string): Promise<void> {
-  const docRef = getLinkDocRef(linkId);
+export async function deleteLinkFromFirestore(linkId: string): Promise<void>;
+export async function deleteLinkFromFirestore(
+  userId: string,
+  linkId: string
+): Promise<void>;
+export async function deleteLinkFromFirestore(
+  userIdOrLinkId: string,
+  maybeLinkId?: string
+): Promise<void> {
+  const userId = maybeLinkId ? userIdOrLinkId : DEFAULT_USER_DOC;
+  const linkId = maybeLinkId ? maybeLinkId : userIdOrLinkId;
+
+  const docRef = getLinkDocRef(userId, linkId);
   await deleteDoc(docRef);
 }

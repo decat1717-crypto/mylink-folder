@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AuthProvider } from "@/lib/auth/AuthContext";
 
 export const metadata: Metadata = {
-  title: "김다은 (@creative_daeun) | 마이링크",
-  description: "작은 일상과 생각들을 기록해요. 김다은 크리에이터의 모든 링크를 한 곳에서 만나보세요.",
+  title: "마이링크 (MyLink) | 나만의 모든 링크를 한곳에",
+  description: "작은 일상과 생각들을 기록해요. 모든 링크를 한 곳에서 안전하고 편리하게 관리하세요.",
 };
 
 export default function RootLayout({
@@ -13,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

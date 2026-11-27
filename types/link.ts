@@ -20,6 +20,22 @@ export interface ProfileData {
   badgeText: string;
   location: string;
   avatarUrl?: string;
+  email?: string;
+  uid?: string;
+}
+
+export interface UserProfile {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  handle: string;
+  tagline?: string;
+  bio?: string;
+  badgeText?: string;
+  location?: string;
+  createdAt?: string;
+  updatedAt?: any;
 }
 
 export const CATEGORY_MAP: Record<string, string> = {
