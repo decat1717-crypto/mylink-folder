@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Home,
   ChevronDown,
+  BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -231,6 +232,16 @@ export function TopAppBar({
                       >
                         <Home className="w-4 h-4 text-[#6B7684]" />
                         <span>내 링크 관리 (홈)</span>
+                      </Link>
+
+                      <Link
+                        href="/stats"
+                        role="menuitem"
+                        onClick={() => setIsDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#333D4B] hover:bg-[#F9FAFB] hover:text-[#191F28] transition-colors"
+                      >
+                        <BarChart3 className="w-4 h-4 text-[#6B7684]" />
+                        <span>링크 통계</span>
                       </Link>
 
                       {myDisplayName && (
