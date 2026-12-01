@@ -18,6 +18,7 @@ import { ProfileCard } from "@/components/ProfileCard";
 import { CategoryChips } from "@/components/CategoryChips";
 import { LinkCard } from "@/components/LinkCard";
 import { AddLinkDialog } from "@/components/AddLinkDialog";
+import { EditProfileDialog } from "@/components/EditProfileDialog";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { QrModal } from "@/components/QrModal";
 import { FloatingCTA } from "@/components/FloatingCTA";
@@ -88,6 +89,7 @@ export default function MyLinkProfilePage() {
 
   // 모달 및 토스트 상태
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -387,8 +389,9 @@ export default function MyLinkProfilePage() {
   const currentProfile: ProfileData = useMemo(() => {
     if (user) {
       const emailPrefix = user.email ? user.email.split("@")[0] : user.uid.slice(0, 8);
-      // display name은 이메일 앞부분 사용
-      const computedDisplayName = emailPrefix || userProfile?.displayName || user.displayName || "크리에이터";
+      // display name은 사용자 설정 displayName -> 구글 displayName -> 이메일 앞부분 -> 기본값 순으로 반영
+      const computedDisplayName =
+        userProfile?.displayName || user.displayName || emailPrefix || "크리에이터";
 
       return {
         handle: userProfile?.handle || emailPrefix,
@@ -465,6 +468,7 @@ export default function MyLinkProfilePage() {
         <ProfileCard
           profile={currentProfile}
           isLoggedIn={Boolean(user)}
+          onEdit={() => setShowEditProfileModal(true)}
         />
 
         {/* 3. 로그인 상태에 따른 화면 분기 */}
@@ -625,6 +629,16 @@ export default function MyLinkProfilePage() {
         onAddLink={handleAddLink}
         isSubmitting={isSubmitting}
       />
+
+      {/* 5-1. 프로필 수정 대화상자 */}
+      {user && (
+        <EditProfileDialog
+          isOpen={showEditProfileModal}
+          onClose={() => setShowEditProfileModal(false)}
+          currentProfile={currentProfile}
+          onSuccess={(msg) => triggerToast(msg)}
+        />
+      )}
 
       {/* 6. 삭제 확인 모달 */}
       <DeleteConfirmModal

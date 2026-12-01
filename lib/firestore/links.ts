@@ -8,6 +8,7 @@ import {
   updateDoc,
   doc,
   query,
+  where,
   orderBy,
   serverTimestamp,
   Timestamp,
@@ -114,7 +115,7 @@ export async function syncUserProfileToFirestore(user: User): Promise<UserProfil
     const existing = snap.data();
     const updatedData: Partial<UserProfile> = {
       email: user.email || existing.email,
-      displayName: defaultDisplayName,
+      displayName: existing.displayName || defaultDisplayName,
       photoURL: user.photoURL || existing.photoURL,
     };
 
@@ -126,7 +127,7 @@ export async function syncUserProfileToFirestore(user: User): Promise<UserProfil
     return {
       uid: user.uid,
       email: updatedData.email ?? existing.email,
-      displayName: updatedData.displayName ?? defaultDisplayName,
+      displayName: updatedData.displayName ?? existing.displayName ?? defaultDisplayName,
       photoURL: updatedData.photoURL ?? existing.photoURL,
       handle: existing.handle || defaultHandle,
       tagline: existing.tagline || "나만의 멋진 링크를 모아두는 공간이에요",
@@ -176,6 +177,54 @@ export function subscribeUserProfileFromFirestore(
       if (onError) onError(err);
     }
   );
+}
+
+/**
+ * Firestore users 컬렉션에서 이미 다른 사용자가 사용 중인 displayName인지 중복 확인합니다.
+ * @param displayName 확인할 닉네임
+ * @param currentUserId 현재 로그인한 사용자의 UID (자신의 기존 닉네임은 중복 대상에서 제외)
+ * @returns true: 중복(이미 다른 사용자가 사용 중), false: 사용 가능
+ */
+export async function checkDisplayNameDuplicate(
+  displayName: string,
+  currentUserId?: string
+): Promise<boolean> {
+  const trimmed = displayName.trim();
+  if (!trimmed) return false;
+
+  try {
+    const usersRef = collection(db, USERS_COLLECTION);
+    const q = query(usersRef, where("displayName", "==", trimmed));
+    const snapshot = await getDocs(q);
+
+    // 검색된 문서 중 현재 사용자가 아닌 다른 사용자의 문서가 하나라도 있으면 중복
+    return snapshot.docs.some((docSnap) => docSnap.id !== currentUserId);
+  } catch (error) {
+    console.error("닉네임 중복 확인 실패:", error);
+    throw error;
+  }
+}
+
+/**
+ * Firestore users/{userId} 경로의 유저 프로필 정보를 업데이트합니다.
+ */
+export async function updateUserProfileInFirestore(
+  userId: string,
+  profileData: Partial<UserProfile>
+): Promise<void> {
+  const userDocRef = getUserDocRef(userId);
+  const dataToUpdate: Record<string, any> = {
+    ...profileData,
+    updatedAt: serverTimestamp(),
+  };
+
+  Object.keys(dataToUpdate).forEach((key) => {
+    if (dataToUpdate[key] === undefined) {
+      delete dataToUpdate[key];
+    }
+  });
+
+  await updateDoc(userDocRef, dataToUpdate);
 }
 
 /**

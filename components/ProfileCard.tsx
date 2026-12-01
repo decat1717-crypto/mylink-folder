@@ -1,23 +1,27 @@
 "use client";
 
 import React, { useState } from "react";
+import { Pencil } from "lucide-react";
 import { ProfileData } from "@/types/link";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 interface ProfileCardProps {
   profile: ProfileData;
   isLoggedIn?: boolean;
+  onEdit?: () => void;
 }
 
 export function ProfileCard({
   profile,
   isLoggedIn = false,
+  onEdit,
 }: ProfileCardProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
     <section className="bg-white rounded-[24px] border border-[#E5E8EB] p-5 sm:p-6 shadow-xs transition-all">
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 sm:gap-4">
         {/* 아바타 (64px rounded-full) */}
         <div className="relative w-16 h-16 rounded-full overflow-hidden bg-[#E8F3FF] border-2 border-[#D1E6FF] flex items-center justify-center text-[#3182F6] text-xl font-bold shrink-0 shadow-2xs">
           {profile.avatarUrl && !imgError ? (
@@ -62,6 +66,21 @@ export function ProfileCard({
             {profile.bio}
           </p>
         </div>
+
+        {/* 프로필 수정 버튼 (로그인 시) */}
+        {isLoggedIn && onEdit && (
+          <Button
+            type="button"
+            variant="tdsSecondary"
+            size="s"
+            onClick={onEdit}
+            className="shrink-0 h-8 px-2.5 rounded-[10px] text-[12px] font-semibold text-[#4E5968] hover:text-[#191F28] gap-1"
+            aria-label="프로필 수정"
+          >
+            <Pencil className="w-3.5 h-3.5 text-[#6B7684]" />
+            <span>수정</span>
+          </Button>
+        )}
       </div>
 
       {/* 활동 상태 바 */}
