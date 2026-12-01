@@ -19,12 +19,13 @@ import { linkFormSchema } from "@/lib/validations/link";
 
 interface LinkCardProps {
   item: LinkItem;
+  readOnly?: boolean;
   onOpen?: (url: string) => void;
   onUpdate?: (id: string, values: { title: string; url: string }) => Promise<void>;
   onDeleteRequest?: (item: LinkItem) => void;
 }
 
-export function LinkCard({ item, onOpen, onUpdate, onDeleteRequest }: LinkCardProps) {
+export function LinkCard({ item, readOnly = false, onOpen, onUpdate, onDeleteRequest }: LinkCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(item.title);
   const [url, setUrl] = useState(item.url);
@@ -351,31 +352,35 @@ export function LinkCard({ item, onOpen, onUpdate, onDeleteRequest }: LinkCardPr
         </span>
       </a>
 
-      {/* 우측 수정 / 삭제 버튼 (항상 명확히 표시) */}
-      <div className="flex items-center gap-1 shrink-0 pl-1 border-l border-[#F2F4F6]">
-        <Button
-          type="button"
-          variant="tdsGhost"
-          size="icon-sm"
-          onClick={handleStartEdit}
-          aria-label="링크 수정"
-          title="링크 수정"
-          className="text-[#6B7684] hover:text-[#3182F6] hover:bg-[#E8F3FF] transition-colors"
-        >
-          <Pencil className="w-4 h-4" />
-        </Button>
-        <Button
-          type="button"
-          variant="tdsGhost"
-          size="icon-sm"
-          onClick={handleDelete}
-          aria-label="링크 삭제"
-          title="링크 삭제"
-          className="text-[#8B95A1] hover:text-[#F04452] hover:bg-[#FEECEE] transition-colors"
-        >
-          <Trash2 className="w-4 h-4" />
-        </Button>
-      </div>
+      {/* 우측 수정 / 삭제 버튼 (읽기 전용 모드에서는 숨김) */}
+      {readOnly ? (
+        <ChevronRight className="w-4 h-4 text-[#B0B8C1] shrink-0" />
+      ) : (
+        <div className="flex items-center gap-1 shrink-0 pl-1 border-l border-[#F2F4F6]">
+          <Button
+            type="button"
+            variant="tdsGhost"
+            size="icon-sm"
+            onClick={handleStartEdit}
+            aria-label="링크 수정"
+            title="링크 수정"
+            className="text-[#6B7684] hover:text-[#3182F6] hover:bg-[#E8F3FF] transition-colors"
+          >
+            <Pencil className="w-4 h-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="tdsGhost"
+            size="icon-sm"
+            onClick={handleDelete}
+            aria-label="링크 삭제"
+            title="링크 삭제"
+            className="text-[#8B95A1] hover:text-[#F04452] hover:bg-[#FEECEE] transition-colors"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -155,6 +155,42 @@ export async function getUserProfileFromFirestore(userId: string): Promise<UserP
 }
 
 /**
+ * Firestore users 컬렉션에서 displayName으로 유저 프로필을 조회합니다.
+ */
+export async function getUserByDisplayName(displayName: string): Promise<UserProfile | null> {
+  const trimmed = displayName.trim();
+  if (!trimmed) return null;
+
+  try {
+    const usersRef = collection(db, USERS_COLLECTION);
+    const q = query(usersRef, where("displayName", "==", trimmed));
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty) {
+      return null;
+    }
+
+    const docSnap = snapshot.docs[0];
+    const data = docSnap.data();
+    return {
+      uid: data.uid || docSnap.id,
+      email: data.email ?? null,
+      displayName: data.displayName ?? trimmed,
+      photoURL: data.photoURL ?? null,
+      handle: data.handle || trimmed,
+      tagline: data.tagline,
+      bio: data.bio,
+      badgeText: data.badgeText,
+      location: data.location,
+      createdAt: data.createdAt,
+    };
+  } catch (error) {
+    console.error("Failed to fetch user by displayName:", error);
+    return null;
+  }
+}
+
+/**
  * Firestore users/{userId} 경로의 유저 프로필을 실시간 구독합니다.
  */
 export function subscribeUserProfileFromFirestore(

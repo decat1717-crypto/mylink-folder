@@ -1,12 +1,24 @@
 "use client";
 
-import React from "react";
-import { Share2, QrCode, LogOut, Loader2, Sparkles } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import Link from "next/link";
+import {
+  Share2,
+  QrCode,
+  LogOut,
+  Loader2,
+  Sparkles,
+  User as UserIcon,
+  ExternalLink,
+  Home,
+  ChevronDown,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/AuthContext";
 
 interface TopAppBarProps {
   handle?: string;
+  showShareActions?: boolean;
   onOpenQr?: () => void;
   onCopyLink?: () => void;
   onLoginSuccess?: () => void;
@@ -37,11 +49,34 @@ function GoogleGIcon({ className }: { className?: string }) {
 
 export function TopAppBar({
   handle,
+  showShareActions = false,
   onOpenQr,
   onCopyLink,
   onLoginSuccess,
 }: TopAppBarProps) {
   const { user, userProfile, loading, isLoggingIn, loginWithGoogle, logout } = useAuth();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   const handleLogin = async () => {
     try {
@@ -58,96 +93,176 @@ export function TopAppBar({
     handle ||
     "mylink";
 
+  const myDisplayName =
+    userProfile?.displayName ||
+    user?.displayName ||
+    (user?.email ? user.email.split("@")[0] : null);
+
+  const myPageHref = myDisplayName ? `/${encodeURIComponent(myDisplayName)}` : "/";
+
   return (
     <header className="sticky top-0 z-30 bg-[#F9FAFB]/90 backdrop-blur-md border-b border-[#E5E8EB] transition-colors">
-      <div className="max-w-[520px] mx-auto h-14 px-4 sm:px-5 flex items-center justify-between">
-        {/* 좌측: 유저 핸들 or 서비스 로고 */}
+      <div className="max-w-[520px] mx-auto h-14 px-4 sm:px-5 flex items-center justify-between gap-2">
+        {/* 좌측: 유저 핸들 or 서비스 로고 (홈 이동) */}
         <div className="flex items-center gap-2 min-w-0">
           {user ? (
-            <div className="flex items-center gap-2 truncate">
+            <Link
+              href="/"
+              className="flex items-center gap-2 truncate hover:opacity-80 transition-opacity"
+              title="홈으로 이동"
+            >
               <span className="text-[16px] sm:text-[17px] font-bold text-[#191F28] tracking-tight truncate">
                 @{displayHandle}
               </span>
-            </div>
+            </Link>
           ) : (
-            <div className="flex items-center gap-1.5">
+            <Link href="/" className="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
               <span className="flex items-center justify-center w-7 h-7 rounded-[8px] bg-[#3182F6]/10 text-[#3182F6] font-extrabold text-[14px]">
                 <Sparkles className="w-4 h-4 text-[#3182F6]" />
               </span>
               <span className="text-[17px] font-bold text-[#191F28] tracking-tight">
                 마이링크
               </span>
-            </div>
+            </Link>
           )}
         </div>
 
-        {/* 우측: 로그인 액션 및 액션 버튼들 */}
+        {/* 우측: 내 페이지 메뉴, QR/공유, 프로필 드롭다운 / 로그인 */}
         <div className="flex items-center gap-1.5">
+          {/* QR 버튼 */}
+          {onOpenQr && (user || showShareActions) && (
+            <Button
+              type="button"
+              variant="tdsGhost"
+              size="icon"
+              onClick={onOpenQr}
+              aria-label="QR 코드 보기"
+              title="QR 코드 보기"
+              className="h-9 w-9 rounded-full"
+            >
+              <QrCode className="w-4.5 h-4.5 text-[#4E5968]" />
+            </Button>
+          )}
+
+          {/* 링크 복사 버튼 */}
+          {onCopyLink && (user || showShareActions) && (
+            <Button
+              type="button"
+              variant="tdsGhost"
+              size="icon"
+              onClick={onCopyLink}
+              aria-label="링크 복사하기"
+              title="링크 복사하기"
+              className="h-9 w-9 rounded-full"
+            >
+              <Share2 className="w-4.5 h-4.5 text-[#4E5968]" />
+            </Button>
+          )}
+
           {loading ? (
             <div className="h-8 w-8 flex items-center justify-center">
               <Loader2 className="w-4 h-4 text-[#8B95A1] animate-spin" />
             </div>
           ) : user ? (
             <>
-              {/* QR 버튼 */}
-              {onOpenQr && (
-                <Button
-                  type="button"
-                  variant="tdsGhost"
-                  size="icon"
-                  onClick={onOpenQr}
-                  aria-label="QR 코드 보기"
-                  title="QR 코드 보기"
-                  className="h-9 w-9 rounded-full"
+              {/* 헤더: 내 개인별 페이지 이동 메뉴 */}
+              {myDisplayName && (
+                <Link
+                  href={myPageHref}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-[#E8F3FF] hover:bg-[#D5E9FF] text-[#3182F6] text-[12px] font-semibold transition-colors shrink-0"
+                  title="내 공개 프로필 페이지 보기"
                 >
-                  <QrCode className="w-4.5 h-4.5 text-[#4E5968]" />
-                </Button>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>내 페이지</span>
+                </Link>
               )}
 
-              {/* 링크 복사 버튼 */}
-              {onCopyLink && (
-                <Button
+              {/* 프로필 드롭다운 */}
+              <div className="relative ml-0.5" ref={dropdownRef}>
+                <button
                   type="button"
-                  variant="tdsGhost"
-                  size="icon"
-                  onClick={onCopyLink}
-                  aria-label="링크 복사하기"
-                  title="링크 복사하기"
-                  className="h-9 w-9 rounded-full"
+                  onClick={() => setIsDropdownOpen((prev) => !prev)}
+                  aria-haspopup="menu"
+                  aria-expanded={isDropdownOpen}
+                  aria-label="프로필 메뉴 열기"
+                  className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 hover:bg-[#F2F4F6] transition-colors cursor-pointer"
                 >
-                  <Share2 className="w-4.5 h-4.5 text-[#4E5968]" />
-                </Button>
-              )}
-
-              {/* 유저 아바타 썸네일 */}
-              <div
-                className="w-8 h-8 rounded-full overflow-hidden bg-[#E8F3FF] border border-[#D1E6FF] flex items-center justify-center text-[#3182F6] text-xs font-bold shrink-0 ml-1"
-                title={`${displayHandle} (${user.email || ""})`}
-              >
-                {user.photoURL ? (
-                  <img
-                    src={user.photoURL}
-                    alt={displayHandle}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#E8F3FF] border border-[#D1E6FF] flex items-center justify-center text-[#3182F6] text-xs font-bold shrink-0">
+                    {userProfile?.photoURL || user.photoURL ? (
+                      <img
+                        src={userProfile?.photoURL || user.photoURL || ""}
+                        alt={displayHandle}
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <span>{displayHandle[0].toUpperCase()}</span>
+                    )}
+                  </div>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#6B7684] transition-transform duration-150 ${
+                      isDropdownOpen ? "rotate-180" : ""
+                    }`}
                   />
-                ) : (
-                  <span>{displayHandle[0].toUpperCase()}</span>
+                </button>
+
+                {isDropdownOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-56 rounded-[18px] bg-white border border-[#E5E8EB] shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                  >
+                    <div className="px-3.5 py-2.5 border-b border-[#F2F4F6]">
+                      <p className="text-[13px] font-bold text-[#191F28] truncate">
+                        {myDisplayName || displayHandle}
+                      </p>
+                      {user.email && (
+                        <p className="text-[11px] text-[#8B95A1] truncate mt-0.5">
+                          {user.email}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="py-1">
+                      <Link
+                        href="/"
+                        role="menuitem"
+                        onClick={() => setIsDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#333D4B] hover:bg-[#F9FAFB] hover:text-[#191F28] transition-colors"
+                      >
+                        <Home className="w-4 h-4 text-[#6B7684]" />
+                        <span>내 링크 관리 (홈)</span>
+                      </Link>
+
+                      {myDisplayName && (
+                        <Link
+                          href={myPageHref}
+                          role="menuitem"
+                          onClick={() => setIsDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-semibold text-[#3182F6] hover:bg-[#E8F3FF]/60 transition-colors"
+                        >
+                          <UserIcon className="w-4 h-4 text-[#3182F6]" />
+                          <span className="truncate">내 공개 페이지 (/{myDisplayName})</span>
+                        </Link>
+                      )}
+                    </div>
+
+                    <div className="border-t border-[#F2F4F6] pt-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          logout();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#F04452] hover:bg-[#FEECEE]/60 transition-colors text-left cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>로그아웃</span>
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
-
-              {/* 로그아웃 버튼 */}
-              <Button
-                type="button"
-                variant="tdsGhost"
-                size="icon"
-                onClick={logout}
-                aria-label="로그아웃"
-                title="로그아웃"
-                className="h-9 w-9 rounded-full text-[#8B95A1] hover:text-[#E92C2C] hover:bg-red-50"
-              >
-                <LogOut className="w-4.5 h-4.5" />
-              </Button>
             </>
           ) : (
             /* 비로그인: 구글 소셜 로그인 버튼 */
