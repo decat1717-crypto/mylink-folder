@@ -9,6 +9,7 @@ import {
   subscribeLinksFromFirestore,
   updateLinkInFirestore,
   deleteLinkFromFirestore,
+  incrementLinkClickInFirestore,
 } from "@/lib/firestore/links";
 import { useAuth } from "@/lib/auth/AuthContext";
 
@@ -362,6 +363,14 @@ export default function MyLinkProfilePage() {
     }
   };
 
+  // 링크 클릭 카운트 증가 핸들러
+  const handleLinkClick = (item: LinkItem) => {
+    if (!user) return;
+    incrementLinkClickInFirestore(user.uid, item.id).catch((err) => {
+      console.error("링크 클릭 수 증가 실패:", err);
+    });
+  };
+
   // 링크 이동 핸들러
   const handleOpenLink = (url: string) => {
     try {
@@ -599,6 +608,7 @@ export default function MyLinkProfilePage() {
                     key={item.id}
                     item={item}
                     onOpen={handleOpenLink}
+                    onLinkClick={handleLinkClick}
                     onUpdate={handleUpdateLink}
                     onDeleteRequest={handleDeleteRequest}
                   />

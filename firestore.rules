@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 유저 프로필 문서: users/{userId}
+    match /users/{userId} {
+      // 공개 프로필(/[displayName]) 조회를 위해 읽기는 누구나 허용
+      allow read: if true;
+      // 생성, 수정, 삭제는 본인(userId)만 가능
+      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
+
+      // 유저별 링크 서브컬렉션: users/{userId}/links/{linkId}
+      match /links/{linkId} {
+        // 공개 페이지 및 마이페이지 조회를 위해 읽기는 누구나 허용
+        allow read: if true;
+
+        // 링크 생성 및 삭제는 본인(userId)만 가능
+        allow create, delete: if request.auth != null && request.auth.uid == userId;
+
+        // 링크 수정:
+        // 1) 본인(userId)은 모든 필드 수정 가능
+        // 2) 비로그인 방문자를 포함한 누구나 'clicks' 필드만 +1 증가시키는 업데이트는 허용
+        allow update: if (request.auth != null && request.auth.uid == userId)
+                      || (
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks'])
+                        && request.resource.data.clicks is int
+                        && request.resource.data.clicks == resource.data.get('clicks', 0) + 1
+                      );
+      }
+    }
+  }
+}

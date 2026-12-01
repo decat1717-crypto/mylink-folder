@@ -13,6 +13,7 @@ import {
   serverTimestamp,
   Timestamp,
   onSnapshot,
+  increment,
 } from "firebase/firestore";
 import { User } from "firebase/auth";
 import { db } from "@/lib/firebase";
@@ -213,32 +214,6 @@ export function subscribeUserProfileFromFirestore(
       if (onError) onError(err);
     }
   );
-}
-
-/**
- * Firestore users 컬렉션에서 이미 다른 사용자가 사용 중인 displayName인지 중복 확인합니다.
- * @param displayName 확인할 닉네임
- * @param currentUserId 현재 로그인한 사용자의 UID (자신의 기존 닉네임은 중복 대상에서 제외)
- * @returns true: 중복(이미 다른 사용자가 사용 중), false: 사용 가능
- */
-export async function checkDisplayNameDuplicate(
-  displayName: string,
-  currentUserId?: string
-): Promise<boolean> {
-  const trimmed = displayName.trim();
-  if (!trimmed) return false;
-
-  try {
-    const usersRef = collection(db, USERS_COLLECTION);
-    const q = query(usersRef, where("displayName", "==", trimmed));
-    const snapshot = await getDocs(q);
-
-    // 검색된 문서 중 현재 사용자가 아닌 다른 사용자의 문서가 하나라도 있으면 중복
-    return snapshot.docs.some((docSnap) => docSnap.id !== currentUserId);
-  } catch (error) {
-    console.error("닉네임 중복 확인 실패:", error);
-    throw error;
-  }
 }
 
 /**
@@ -470,4 +445,18 @@ export async function deleteLinkFromFirestore(
 
   const docRef = getLinkDocRef(userId, linkId);
   await deleteDoc(docRef);
+}
+
+/**
+ * Firestore users/{userId}/links/{linkId} 경로의 클릭 수(clicks)를 1 증가시킵니다.
+ * 보안 규칙상 비로그인 방문자도 호출할 수 있도록 clicks 필드만 단독 업데이트합니다.
+ */
+export async function incrementLinkClickInFirestore(
+  userId: string,
+  linkId: string
+): Promise<void> {
+  const docRef = getLinkDocRef(userId, linkId);
+  await updateDoc(docRef, {
+    clicks: increment(1),
+  });
 }

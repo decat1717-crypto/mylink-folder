@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Link2, Sparkles } from "lucide-react";
 import { LinkItem, ProfileData, UserProfile } from "@/types/link";
+import { incrementLinkClickInFirestore } from "@/lib/firestore/links";
 import { TopAppBar } from "@/components/TopAppBar";
 import { ProfileCard } from "@/components/ProfileCard";
 import { CategoryChips } from "@/components/CategoryChips";
@@ -38,6 +39,13 @@ export function PublicProfileClient({
     setTimeout(() => {
       setShowToast(false);
     }, 2200);
+  };
+
+  const handleLinkClick = (item: LinkItem) => {
+    if (!userProfile.uid) return;
+    incrementLinkClickInFirestore(userProfile.uid, item.id).catch((err) => {
+      console.error("Failed to increment link click:", err);
+    });
   };
 
   const handleCopyLink = async () => {
@@ -129,7 +137,12 @@ export function PublicProfileClient({
             </div>
           ) : (
             filteredLinks.map((item) => (
-              <LinkCard key={item.id} item={item} readOnly={true} />
+              <LinkCard
+                key={item.id}
+                item={item}
+                readOnly={true}
+                onLinkClick={handleLinkClick}
+              />
             ))
           )}
         </div>

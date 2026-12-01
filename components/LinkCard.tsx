@@ -9,6 +9,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Loader2,
+  Eye,
 } from "lucide-react";
 import { LinkItem, getChannelEmoji } from "@/types/link";
 import { LinkIcon } from "@/components/LinkIcon";
@@ -21,11 +22,12 @@ interface LinkCardProps {
   item: LinkItem;
   readOnly?: boolean;
   onOpen?: (url: string) => void;
+  onLinkClick?: (item: LinkItem) => void;
   onUpdate?: (id: string, values: { title: string; url: string }) => Promise<void>;
   onDeleteRequest?: (item: LinkItem) => void;
 }
 
-export function LinkCard({ item, readOnly = false, onOpen, onUpdate, onDeleteRequest }: LinkCardProps) {
+export function LinkCard({ item, readOnly = false, onOpen, onLinkClick, onUpdate, onDeleteRequest }: LinkCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(item.title);
   const [url, setUrl] = useState(item.url);
@@ -140,6 +142,9 @@ export function LinkCard({ item, readOnly = false, onOpen, onUpdate, onDeleteReq
   };
 
   const handleClickLink = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (onLinkClick) {
+      onLinkClick(item);
+    }
     if (onOpen) {
       onOpen(item.url);
     }
@@ -350,6 +355,17 @@ export function LinkCard({ item, readOnly = false, onOpen, onUpdate, onDeleteReq
         >
           {channelEmoji}
         </span>
+
+        {/* 클릭 수 (마이페이지 관리 목록에서만 표시, 0일 때도 항상 노출) */}
+        {!readOnly && (
+          <span
+            className="inline-flex items-center gap-1 text-[12px] font-medium text-[#8B95A1] bg-[#F2F4F6] px-2 py-0.5 rounded-full shrink-0 tabular-nums"
+            aria-label={`클릭 수 ${item.clicks ?? 0}`}
+          >
+            <Eye className="w-3.5 h-3.5 text-[#8B95A1]" />
+            <span>{(item.clicks ?? 0).toLocaleString()}</span>
+          </span>
+        )}
       </a>
 
       {/* 우측 수정 / 삭제 버튼 (읽기 전용 모드에서는 숨김) */}
