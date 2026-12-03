@@ -3,6 +3,7 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mylink-folder-sigma.vercel.app"),
   title: {
     default: "마이링크 (MyLink) | 나만의 모든 링크를 한곳에",
     template: "%s | 마이링크 (MyLink)",
