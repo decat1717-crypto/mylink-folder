@@ -20,6 +20,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 interface TopAppBarProps {
   handle?: string;
   showShareActions?: boolean;
+  maxWidthClass?: string;
   onOpenQr?: () => void;
   onCopyLink?: () => void;
   onLoginSuccess?: () => void;
@@ -51,6 +52,7 @@ function GoogleGIcon({ className }: { className?: string }) {
 export function TopAppBar({
   handle,
   showShareActions = false,
+  maxWidthClass = "max-w-[520px]",
   onOpenQr,
   onCopyLink,
   onLoginSuccess,
@@ -103,7 +105,7 @@ export function TopAppBar({
 
   return (
     <header className="sticky top-0 z-30 bg-[#F9FAFB]/90 backdrop-blur-md border-b border-[#E5E8EB] transition-colors">
-      <div className="max-w-[520px] mx-auto h-14 px-4 sm:px-5 flex items-center justify-between gap-2">
+      <div className={`${maxWidthClass} mx-auto h-14 px-4 sm:px-5 flex items-center justify-between gap-2 transition-all`}>
         {/* 좌측: 유저 핸들 or 서비스 로고 (홈 이동) */}
         <div className="flex items-center gap-2 min-w-0">
           {user ? (

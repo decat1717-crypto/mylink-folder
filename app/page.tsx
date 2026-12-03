@@ -26,7 +26,7 @@ import { FloatingCTA } from "@/components/FloatingCTA";
 import { ToastFeedback } from "@/components/ToastFeedback";
 import { Button } from "@/components/ui/button";
 import { linkFormSchema } from "@/lib/validations/link";
-import { LoginPromptCard } from "@/components/LoginPromptCard";
+import { LandingView } from "@/components/LandingView";
 
 /**
  * URL과 카테고리, 제목에 맞는 아이콘 및 이모티콘을 유추하는 헬퍼 함수
@@ -466,29 +466,32 @@ export default function MyLinkProfilePage() {
       {/* 1. 상단 앱바 (구글 로그인/로그아웃, 유저 핸들 및 프로필) */}
       <TopAppBar
         handle={currentProfile.handle}
+        maxWidthClass={user ? "max-w-[520px]" : "max-w-[520px] md:max-w-[880px]"}
         onOpenQr={() => setShowQrModal(true)}
         onCopyLink={handleCopyLink}
         onLoginSuccess={() => triggerToast("구글 계정으로 로그인되었어요!")}
       />
 
-      {/* 메인 프로필 및 콘텐츠 (모바일 퍼스트 520px Max) */}
-      <main className="max-w-[520px] mx-auto px-4 sm:px-5 pt-5 sm:pt-6 space-y-5">
-        {/* 2. 크리에이터 프로필 카드 */}
-        <ProfileCard
-          profile={currentProfile}
-          isLoggedIn={Boolean(user)}
-          onEdit={() => setShowEditProfileModal(true)}
-        />
-
-        {/* 3. 로그인 상태에 따른 화면 분기 */}
+      {/* 메인 콘텐츠 (로그인: 모바일 퍼스트 520px / 비로그인 랜딩: 반응형 최대 880px) */}
+      <main
+        className={`${
+          user ? "max-w-[520px]" : "max-w-[520px] md:max-w-[880px]"
+        } mx-auto px-4 sm:px-5 pt-5 sm:pt-6 space-y-5`}
+      >
+        {/* 2. 로그인 상태에 따른 화면 분기 */}
         {!user ? (
-          /* [비로그인 상태] 설명 문구 카드 (로그인 버튼은 헤더에만 노출) */
-          <div className="space-y-4 pt-1">
-            <LoginPromptCard />
-          </div>
+          /* [비로그인 상태] 토스 스타일 반응형 랜딩 페이지 */
+          <LandingView
+            onLoginSuccess={() => triggerToast("구글 계정으로 로그인되었어요!")}
+          />
         ) : (
-          /* [로그인 상태] 개인화된 링크 목록 & 추가/수정/삭제 기능 */
+          /* [로그인 상태] 크리에이터 프로필 카드 & 개인화된 링크 목록 */
           <>
+            <ProfileCard
+              profile={currentProfile}
+              isLoggedIn={Boolean(user)}
+              onEdit={() => setShowEditProfileModal(true)}
+            />
             {/* 카테고리 칩 필터 바 */}
             {links.length > 0 && (
               <CategoryChips
