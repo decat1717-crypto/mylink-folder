@@ -3,7 +3,10 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 
 export const metadata: Metadata = {
-  title: "마이링크 (MyLink) | 나만의 모든 링크를 한곳에",
+  title: {
+    default: "마이링크 (MyLink) | 나만의 모든 링크를 한곳에",
+    template: "%s | 마이링크 (MyLink)",
+  },
   description: "작은 일상과 생각들을 기록해요. 모든 링크를 한 곳에서 안전하고 편리하게 관리하세요.",
 };
 
