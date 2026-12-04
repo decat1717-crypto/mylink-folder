@@ -45,32 +45,32 @@ const PREVIEW_LINKS = [
 const FEATURES = [
   {
     icon: Wand2,
-    iconBg: "bg-[#E8F3FF]",
-    iconColor: "text-[#3182F6]",
+    iconBg: "bg-[#E8F3FF] dark:bg-[#3182F6]/18",
+    iconColor: "text-[#3182F6] dark:text-[#60A5FA]",
     title: "URL만 넣으면 자동 완성",
     description:
       "유튜브, 인스타, 깃허브 등 주소만 입력하면 어울리는 이모지와 카테고리를 알아서 추천해 드려요.",
   },
   {
     icon: Cloud,
-    iconBg: "bg-[#E8F8F0]",
-    iconColor: "text-[#1a7f4b]",
+    iconBg: "bg-[#E8F8F0] dark:bg-[#1a7f4b]/20",
+    iconColor: "text-[#1a7f4b] dark:text-[#34D399]",
     title: "어디서나 실시간 동기화",
     description:
       "내 계정에 안전하게 저장되어 PC에서 수정하고 모바일에서 바로 확인·관리할 수 있어요.",
   },
   {
     icon: QrCode,
-    iconBg: "bg-[#FFF0E6]",
-    iconColor: "text-[#FF6B00]",
+    iconBg: "bg-[#FFF0E6] dark:bg-[#FF6B00]/18",
+    iconColor: "text-[#FF6B00] dark:text-[#FB923C]",
     title: "QR 코드 & 원클릭 공유",
     description:
       "나만의 전용 페이지 주소와 QR 코드를 즉시 생성해 SNS 프로필이나 명함에 바로 담아보세요.",
   },
   {
     icon: BarChart3,
-    iconBg: "bg-[#F3E8FF]",
-    iconColor: "text-[#7C3AED]",
+    iconBg: "bg-[#F3E8FF] dark:bg-[#7C3AED]/20",
+    iconColor: "text-[#7C3AED] dark:text-[#A78BFA]",
     title: "한눈에 보는 클릭 통계",
     description:
       "방문자들이 어떤 링크를 가장 많이 눌렀는지 통계 화면에서 한눈에 확인할 수 있어요.",
@@ -123,18 +123,18 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
       <section className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center pt-1 sm:pt-3">
         {/* 좌측 카피 영역 */}
         <div className="md:col-span-7 space-y-4 sm:space-y-5 text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6] font-semibold text-[12px] sm:text-[13px]">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F3FF] dark:bg-[#3182F6]/18 text-[#3182F6] dark:text-[#60A5FA] font-semibold text-[12px] sm:text-[13px]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>내 모든 링크를 단 한 곳에</span>
           </div>
 
-          <h1 className="text-[28px] sm:text-[34px] lg:text-[38px] font-bold text-[#191F28] tracking-tight leading-[1.28]">
+          <h1 className="text-[28px] sm:text-[34px] lg:text-[38px] font-bold text-[#191F28] dark:text-[#F2F4F6] tracking-tight leading-[1.28]">
             여기저기 흩어진 내 링크,
             <br />
             <span className="text-[#3182F6]">이제 딱 하나로</span> 정리해요
           </h1>
 
-          <p className="text-[15px] sm:text-[16px] text-[#4E5968] leading-relaxed max-w-[460px]">
+          <p className="text-[15px] sm:text-[16px] text-[#4E5968] dark:text-[#B0B8C1] leading-relaxed max-w-[460px]">
             인스타그램, 유튜브, 블로그, 포트폴리오까지. 복잡한 꾸미기 없이
             주소만 입력하면 보기 좋은 나만의 프로필 페이지가 뚝딱 완성돼요.
           </p>
@@ -151,9 +151,9 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
               <span>어떻게 쓰나요?</span>
               <ChevronDown className="w-4 h-4" />
             </Button>
-            <span className="text-[13px] text-[#6B7684] font-medium">
+            <span className="text-[13px] text-[#6B7684] dark:text-[#8B95A1] font-medium">
               오른쪽 위{" "}
-              <strong className="text-[#191F28] font-semibold">
+              <strong className="text-[#191F28] dark:text-[#F2F4F6] font-semibold">
                 Google 로그인
               </strong>
               으로 바로 시작할 수 있어요
@@ -161,7 +161,7 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
           </div>
 
           {/* 핵심 신뢰 포인트 */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-[12px] sm:text-[13px] text-[#6B7684] font-medium">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-[12px] sm:text-[13px] text-[#6B7684] dark:text-[#8B95A1] font-medium">
             {["평생 무료 시작", "클라우드 자동 저장", "QR 코드 즉시 생성"].map(
               (item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
@@ -175,25 +175,25 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
 
         {/* 우측 미리보기 카드 목업 */}
         <div className="md:col-span-5">
-          <div className="bg-white rounded-[24px] border border-[#E5E8EB] p-4 sm:p-5 shadow-sm relative">
+          <div className="bg-white dark:bg-[#1B1D22] rounded-[24px] border border-[#E5E8EB] dark:border-[#2C3039] p-4 sm:p-5 shadow-sm relative">
             <div className="flex items-center justify-between mb-3.5">
-              <span className="text-[11px] font-semibold text-[#6B7684] bg-[#F2F4F6] px-2.5 py-0.5 rounded-full">
+              <span className="text-[11px] font-semibold text-[#6B7684] dark:text-[#B0B8C1] bg-[#F2F4F6] dark:bg-[#252830] px-2.5 py-0.5 rounded-full">
                 완성 예시 미리보기
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1a7f4b]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1a7f4b]" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1a7f4b] dark:text-[#34D399]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1a7f4b] dark:bg-[#34D399]" />
                 실시간 공유 중
               </span>
             </div>
 
             {/* 미니 프로필 */}
-            <div className="flex items-center gap-3 pb-3.5 border-b border-[#F2F4F6]">
-              <div className="w-11 h-11 rounded-full bg-[#E8F3FF] border border-[#D1E6FF] flex items-center justify-center text-[#3182F6] font-bold text-[16px] shrink-0">
+            <div className="flex items-center gap-3 pb-3.5 border-b border-[#F2F4F6] dark:border-[#252830]">
+              <div className="w-11 h-11 rounded-full bg-[#E8F3FF] dark:bg-[#3182F6]/20 border border-[#D1E6FF] dark:border-[#3182F6]/30 flex items-center justify-center text-[#3182F6] font-bold text-[16px] shrink-0">
                 M
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-[15px] font-bold text-[#191F28] truncate">
+                  <p className="text-[15px] font-bold text-[#191F28] dark:text-[#F2F4F6] truncate">
                     김마이
                   </p>
                   <Badge
@@ -203,7 +203,7 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
                     크리에이터
                   </Badge>
                 </div>
-                <p className="text-[12px] text-[#6B7684] truncate mt-0.5">
+                <p className="text-[12px] text-[#6B7684] dark:text-[#8B95A1] truncate mt-0.5">
                   작은 일상과 작업물을 기록해요
                 </p>
               </div>
@@ -214,22 +214,22 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
               {PREVIEW_LINKS.map((link) => (
                 <div
                   key={link.title}
-                  className="flex items-center justify-between gap-2.5 p-3 rounded-[16px] bg-[#F9FAFB] border border-[#F2F4F6] hover:border-[#D1E6FF] hover:bg-[#F4F8FF] transition-colors"
+                  className="flex items-center justify-between gap-2.5 p-3 rounded-[16px] bg-[#F9FAFB] dark:bg-[#101012] border border-[#F2F4F6] dark:border-[#2C3039] hover:border-[#D1E6FF] dark:hover:border-[#3182F6]/40 hover:bg-[#F4F8FF] dark:hover:bg-[#3182F6]/10 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-8 h-8 rounded-[10px] bg-white border border-[#E5E8EB] flex items-center justify-center text-[15px] shrink-0">
+                    <span className="w-8 h-8 rounded-[10px] bg-white dark:bg-[#1B1D22] border border-[#E5E8EB] dark:border-[#2C3039] flex items-center justify-center text-[15px] shrink-0">
                       {link.emoji}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-[13px] font-semibold text-[#191F28] truncate">
+                        <p className="text-[13px] font-semibold text-[#191F28] dark:text-[#F2F4F6] truncate">
                           {link.title}
                         </p>
-                        <span className="text-[10px] font-medium text-[#6B7684] bg-white px-1.5 py-0.5 rounded-[5px] border border-[#E5E8EB] shrink-0">
+                        <span className="text-[10px] font-medium text-[#6B7684] dark:text-[#B0B8C1] bg-white dark:bg-[#1B1D22] px-1.5 py-0.5 rounded-[5px] border border-[#E5E8EB] dark:border-[#2C3039] shrink-0">
                           {link.category}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#6B7684] truncate mt-0.5">
+                      <p className="text-[11px] text-[#6B7684] dark:text-[#8B95A1] truncate mt-0.5">
                         {link.description}
                       </p>
                     </div>
@@ -248,7 +248,7 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
           <p className="text-[12px] sm:text-[13px] font-bold text-[#3182F6]">
             주요 기능
           </p>
-          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#191F28] tracking-tight">
+          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#191F28] dark:text-[#F2F4F6] tracking-tight">
             복잡한 건 빼고, 꼭 필요한 기능만 담았어요
           </h2>
         </div>
@@ -259,7 +259,7 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
             return (
               <div
                 key={feature.title}
-                className="bg-white rounded-[20px] border border-[#E5E8EB] p-5 shadow-2xs hover:shadow-xs transition-shadow flex items-start gap-3.5"
+                className="bg-white dark:bg-[#1B1D22] rounded-[20px] border border-[#E5E8EB] dark:border-[#2C3039] p-5 shadow-2xs hover:shadow-xs transition-shadow flex items-start gap-3.5"
               >
                 <div
                   className={`w-10 h-10 rounded-[12px] ${feature.iconBg} ${feature.iconColor} flex items-center justify-center shrink-0`}
@@ -267,10 +267,10 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[15px] sm:text-[16px] font-bold text-[#191F28]">
+                  <h3 className="text-[15px] sm:text-[16px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
                     {feature.title}
                   </h3>
-                  <p className="text-[13px] text-[#4E5968] mt-1 leading-relaxed">
+                  <p className="text-[13px] text-[#4E5968] dark:text-[#B0B8C1] mt-1 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
@@ -286,7 +286,7 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
           <p className="text-[12px] sm:text-[13px] font-bold text-[#3182F6]">
             이용 방법
           </p>
-          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#191F28] tracking-tight">
+          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#191F28] dark:text-[#F2F4F6] tracking-tight">
             딱 3단계면 나만의 링크 페이지가 완성돼요
           </h2>
         </div>
@@ -295,16 +295,16 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
           {STEPS.map((item) => (
             <div
               key={item.step}
-              className="bg-white rounded-[20px] border border-[#E5E8EB] p-5 shadow-2xs flex flex-col justify-between space-y-3"
+              className="bg-white dark:bg-[#1B1D22] rounded-[20px] border border-[#E5E8EB] dark:border-[#2C3039] p-5 shadow-2xs flex flex-col justify-between space-y-3"
             >
               <div className="space-y-2.5">
-                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#E8F3FF] text-[#3182F6] text-[12px] font-bold">
+                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#E8F3FF] dark:bg-[#3182F6]/18 text-[#3182F6] dark:text-[#60A5FA] text-[12px] font-bold">
                   STEP {item.step}
                 </span>
-                <h3 className="text-[16px] font-bold text-[#191F28]">
+                <h3 className="text-[16px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
                   {item.title}
                 </h3>
-                <p className="text-[13px] text-[#4E5968] leading-relaxed">
+                <p className="text-[13px] text-[#4E5968] dark:text-[#B0B8C1] leading-relaxed">
                   {item.description}
                 </p>
               </div>
@@ -314,13 +314,13 @@ export function LandingView({ onLoginSuccess }: LandingViewProps) {
       </section>
 
       {/* 4. 시작하기 CTA 영역 (단일 메인 CTA로 깔끔하게 유지) */}
-      <section className="bg-white rounded-[24px] border border-[#E5E8EB] p-6 sm:p-8 text-center shadow-xs space-y-4">
+      <section className="bg-white dark:bg-[#1B1D22] rounded-[24px] border border-[#E5E8EB] dark:border-[#2C3039] p-6 sm:p-8 text-center shadow-xs space-y-4">
         <div className="space-y-2 max-w-[460px] mx-auto">
-          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#191F28] tracking-tight leading-snug">
+          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#191F28] dark:text-[#F2F4F6] tracking-tight leading-snug">
             내 모든 링크, 오늘부터
             <br className="sm:hidden" /> 한곳에서 관리해 보세요
           </h2>
-          <p className="text-[13px] sm:text-[14px] text-[#4E5968] leading-relaxed">
+          <p className="text-[13px] sm:text-[14px] text-[#4E5968] dark:text-[#B0B8C1] leading-relaxed">
             링크를 몇 개만 올려도 제법 근사한 프로필이 완성될 거예요.
           </p>
         </div>

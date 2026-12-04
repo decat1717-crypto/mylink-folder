@@ -125,23 +125,23 @@ export function EditProfileDialog({
       aria-modal="true"
       aria-labelledby="edit-profile-title"
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-[440px] bg-white rounded-[24px] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 overflow-hidden">
+      <div className="relative w-full max-w-[440px] bg-white dark:bg-[#1B1D22] border border-transparent dark:border-[#2C3039] rounded-[24px] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 overflow-hidden">
         {/* 진행 중 상단 인디케이터 바 */}
         {isSubmitting && (
-          <div className="absolute top-0 left-0 right-0 h-1 bg-[#E8F3FF] overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#E8F3FF] dark:bg-[#3182F6]/20 overflow-hidden">
             <div className="h-full bg-[#3182F6] animate-top-loader rounded-full" />
           </div>
         )}
 
         {/* 상단 헤더 */}
-        <div className="flex items-center justify-between pb-2 border-b border-[#F2F4F6]">
+        <div className="flex items-center justify-between pb-2 border-b border-[#F2F4F6] dark:border-[#252830]">
           <div>
-            <h2 id="edit-profile-title" className="text-[18px] font-bold text-[#191F28]">
+            <h2 id="edit-profile-title" className="text-[18px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
               프로필 수정
             </h2>
-            <p className="text-[13px] text-[#6B7684] mt-0.5">
+            <p className="text-[13px] text-[#6B7684] dark:text-[#8B95A1] mt-0.5">
               한 줄 소개와 상세 소개를 설정할 수 있어요.
             </p>
           </div>
@@ -152,7 +152,7 @@ export function EditProfileDialog({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="닫기"
-            className="-mr-1 text-[#8B95A1] hover:text-[#191F28] disabled:opacity-30 disabled:pointer-events-none"
+            className="-mr-1 text-[#8B95A1] hover:text-[#191F28] dark:hover:text-[#F2F4F6] disabled:opacity-30 disabled:pointer-events-none"
           >
             <X className="w-5 h-5" />
           </Button>
@@ -162,7 +162,7 @@ export function EditProfileDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 에러 메시지 알림 배너 */}
           {errorMessage && (
-            <div className="p-3 rounded-[12px] bg-[#FEECEE] border border-[#FDD0D3] text-[#DE3442] text-[13px] font-medium flex items-start gap-2 animate-in fade-in duration-150">
+            <div className="p-3 rounded-[12px] bg-[#FEECEE] dark:bg-[#F04452]/15 border border-[#FDD0D3] dark:border-[#F04452]/30 text-[#DE3442] dark:text-[#F87171] text-[13px] font-medium flex items-start gap-2 animate-in fade-in duration-150">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F04452]" />
               <div className="flex-1 leading-snug">{errorMessage}</div>
             </div>
@@ -173,7 +173,7 @@ export function EditProfileDialog({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="profile-tagline"
-                className="text-[13px] font-semibold text-[#4E5968]"
+                className="text-[13px] font-semibold text-[#4E5968] dark:text-[#D1D6DB]"
               >
                 한 줄 소개
               </label>
@@ -198,7 +198,7 @@ export function EditProfileDialog({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="profile-bio"
-                className="text-[13px] font-semibold text-[#4E5968]"
+                className="text-[13px] font-semibold text-[#4E5968] dark:text-[#D1D6DB]"
               >
                 상세 소개 (bio)
               </label>
@@ -214,7 +214,7 @@ export function EditProfileDialog({
               maxLength={200}
               rows={3}
               disabled={isSubmitting}
-              className="w-full rounded-[12px] border border-[#E5E8EB] bg-[#F9FAFB] px-4 py-2.5 text-[14px] text-[#191F28] placeholder:text-[#8B95A1] focus:border-[#3182F6] focus:bg-white focus:outline-none transition-all resize-none disabled:opacity-50"
+              className="w-full rounded-[12px] border border-[#E5E8EB] dark:border-[#2C3039] bg-[#F9FAFB] dark:bg-[#101012] px-4 py-2.5 text-[14px] text-[#191F28] dark:text-[#F2F4F6] placeholder:text-[#8B95A1] dark:placeholder:text-[#6B7684] focus:border-[#3182F6] focus:bg-white dark:focus:bg-[#1B1D22] focus:outline-none transition-all resize-none disabled:opacity-50"
             />
           </div>
 

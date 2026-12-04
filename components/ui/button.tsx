@@ -12,7 +12,7 @@ const buttonVariants = cva(
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[#E5E8EB]",
+          "bg-secondary text-secondary-foreground hover:bg-[#E5E8EB] dark:hover:bg-[#2C3039]",
         ghost:
           "hover:bg-muted hover:text-foreground",
         destructive:
@@ -22,15 +22,15 @@ const buttonVariants = cva(
         tdsPrimary:
           "bg-[#3182F6] text-white hover:bg-[#1b64da] active:bg-[#1252b8] shadow-sm font-bold",
         tdsSecondary:
-          "bg-[#F2F4F6] text-[#4E5968] hover:bg-[#E5E8EB] active:bg-[#D1D6DB] font-semibold",
+          "bg-[#F2F4F6] dark:bg-[#252830] text-[#4E5968] dark:text-[#D1D6DB] hover:bg-[#E5E8EB] dark:hover:bg-[#2C3039] active:bg-[#D1D6DB] dark:active:bg-[#383D47] font-semibold",
         tdsLightBlue:
-          "bg-[#E8F3FF] text-[#3182F6] hover:bg-[#D1E6FF] active:bg-[#B8DAFF] font-semibold",
+          "bg-[#E8F3FF] dark:bg-[#3182F6]/15 text-[#3182F6] dark:text-[#60A5FA] hover:bg-[#D1E6FF] dark:hover:bg-[#3182F6]/25 active:bg-[#B8DAFF] dark:active:bg-[#3182F6]/35 font-semibold",
         tdsGhost:
-          "text-[#4E5968] hover:bg-[#F2F4F6] active:bg-[#E5E8EB] rounded-full",
+          "text-[#4E5968] dark:text-[#B0B8C1] hover:bg-[#F2F4F6] dark:hover:bg-[#252830] active:bg-[#E5E8EB] dark:active:bg-[#2C3039] rounded-full",
         tdsDanger:
           "bg-[#F04452] text-white hover:bg-[#DE3442] active:bg-[#C92936] shadow-sm font-bold",
         tdsDestructiveGhost:
-          "text-[#B0B8C1] hover:text-[#F04452] hover:bg-[#FEECEE] rounded-full",
+          "text-[#B0B8C1] dark:text-[#6B7684] hover:text-[#F04452] dark:hover:text-[#F87171] hover:bg-[#FEECEE] dark:hover:bg-[#F04452]/15 rounded-full",
       },
       size: {
         default: "h-9 px-3 text-sm rounded-lg",

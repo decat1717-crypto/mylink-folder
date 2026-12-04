@@ -53,23 +53,23 @@ export function AddLinkDialog({
       aria-modal="true"
       aria-labelledby="add-link-title"
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-[400px] bg-white rounded-[24px] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 overflow-hidden">
+      <div className="relative w-full max-w-[400px] bg-white dark:bg-[#1B1D22] border border-transparent dark:border-[#2C3039] rounded-[24px] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 overflow-hidden">
         {/* 저장 중 상단 인디케이터 바 */}
         {isSubmitting && (
-          <div className="absolute top-0 left-0 right-0 h-1 bg-[#E8F3FF] overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#E8F3FF] dark:bg-[#3182F6]/20 overflow-hidden">
             <div className="h-full bg-[#3182F6] animate-top-loader rounded-full" />
           </div>
         )}
 
         {/* 상단 헤더 */}
-        <div className="flex items-center justify-between pb-2 border-b border-[#F2F4F6]">
+        <div className="flex items-center justify-between pb-2 border-b border-[#F2F4F6] dark:border-[#252830]">
           <div>
-            <h2 id="add-link-title" className="text-[18px] font-bold text-[#191F28]">
+            <h2 id="add-link-title" className="text-[18px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
               새 링크 추가
             </h2>
-            <p className="text-[13px] text-[#6B7684] mt-0.5">
+            <p className="text-[13px] text-[#6B7684] dark:text-[#8B95A1] mt-0.5">
               등록할 링크의 제목과 주소를 입력해 주세요.
             </p>
           </div>
@@ -80,7 +80,7 @@ export function AddLinkDialog({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="닫기"
-            className="-mr-1 text-[#8B95A1] hover:text-[#191F28] disabled:opacity-30 disabled:pointer-events-none"
+            className="-mr-1 text-[#8B95A1] hover:text-[#191F28] dark:hover:text-[#F2F4F6] disabled:opacity-30 disabled:pointer-events-none"
           >
             <X className="w-5 h-5" />
           </Button>

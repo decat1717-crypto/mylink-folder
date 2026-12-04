@@ -443,13 +443,13 @@ export default function MyLinkProfilePage() {
   // 인증 상태 로딩 스켈레톤
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center p-5">
+      <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#101012] flex flex-col items-center justify-center p-5">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#E8F3FF] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#E8F3FF] dark:bg-[#3182F6]/18 flex items-center justify-center">
             <Sparkles className="w-6 h-6 text-[#3182F6] animate-pulse" />
           </div>
           <Loader2 className="w-5 h-5 text-[#3182F6] animate-spin" />
-          <p className="text-[14px] font-medium text-[#6B7684]">
+          <p className="text-[14px] font-medium text-[#6B7684] dark:text-[#8B95A1]">
             마이링크를 준비하고 있어요...
           </p>
         </div>
@@ -459,9 +459,9 @@ export default function MyLinkProfilePage() {
 
   return (
     <div
-      className={`min-h-screen bg-[#F9FAFB] ${
+      className={`min-h-screen bg-[#F9FAFB] dark:bg-[#101012] ${
         user ? "pb-24" : "pb-10"
-      } text-[#191F28] font-sans antialiased selection:bg-[#E8F3FF] selection:text-[#3182F6]`}
+      } text-[#191F28] dark:text-[#F2F4F6] font-sans antialiased selection:bg-[#E8F3FF] selection:text-[#3182F6] transition-colors`}
     >
       {/* 1. 상단 앱바 (구글 로그인/로그아웃, 유저 핸들 및 프로필) */}
       <TopAppBar
@@ -504,12 +504,12 @@ export default function MyLinkProfilePage() {
             {/* 링크 섹션 헤더 & 동기화 상태 & 링크 추가 버튼 */}
             <div className="flex items-center justify-between px-1 pt-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-[16px] font-bold text-[#191F28]">내 링크 목록</h2>
-                <span className="text-[13px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3FF] text-[#3182F6]">
+                <h2 className="text-[16px] font-bold text-[#191F28] dark:text-[#F2F4F6]">내 링크 목록</h2>
+                <span className="text-[13px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3FF] dark:bg-[#3182F6]/18 text-[#3182F6] dark:text-[#60A5FA]">
                   {filteredLinks.length}개
                 </span>
                 {isSyncing && (
-                  <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#3182F6] bg-[#E8F3FF] px-2.5 py-0.5 rounded-full animate-pulse transition-all">
+                  <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#3182F6] dark:text-[#60A5FA] bg-[#E8F3FF] dark:bg-[#3182F6]/18 px-2.5 py-0.5 rounded-full animate-pulse transition-all">
                     <Loader2 className="w-3 h-3 animate-spin text-[#3182F6]" />
                     {isSubmitting
                       ? "추가 중..."
@@ -528,7 +528,7 @@ export default function MyLinkProfilePage() {
                   disabled={isSyncing}
                   aria-label="링크 목록 새로고침"
                   title="최신 링크 불러오기"
-                  className="text-[#6B7684] hover:text-[#191F28] transition-colors disabled:opacity-40"
+                  className="text-[#6B7684] dark:text-[#8B95A1] hover:text-[#191F28] dark:hover:text-[#F2F4F6] transition-colors disabled:opacity-40"
                 >
                   <RefreshCw
                     className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#3182F6]" : ""}`}
@@ -551,7 +551,7 @@ export default function MyLinkProfilePage() {
             <div className="space-y-3">
               {/* 백그라운드 갱신 중 인디케이터 */}
               {links.length > 0 && (isLoadingLinks || isRefreshing) && (
-                <div className="flex items-center justify-center gap-2 py-1.5 px-3 rounded-full bg-[#E8F3FF]/70 text-[#3182F6] text-[12px] font-medium mx-auto w-fit animate-in fade-in duration-200">
+                <div className="flex items-center justify-center gap-2 py-1.5 px-3 rounded-full bg-[#E8F3FF]/70 dark:bg-[#3182F6]/18 text-[#3182F6] dark:text-[#60A5FA] text-[12px] font-medium mx-auto w-fit animate-in fade-in duration-200">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   <span>최신 링크를 동기화하고 있어요...</span>
                 </div>
@@ -563,31 +563,31 @@ export default function MyLinkProfilePage() {
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="bg-white rounded-[20px] border border-[#E5E8EB] p-4 flex items-center justify-between animate-pulse"
+                      className="bg-white dark:bg-[#1B1D22] rounded-[20px] border border-[#E5E8EB] dark:border-[#2C3039] p-4 flex items-center justify-between animate-pulse"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#F2F4F6]" />
+                        <div className="w-10 h-10 rounded-full bg-[#F2F4F6] dark:bg-[#252830]" />
                         <div className="space-y-2">
-                          <div className="w-32 h-4 bg-[#F2F4F6] rounded-md" />
-                          <div className="w-48 h-3 bg-[#F2F4F6] rounded-md" />
+                          <div className="w-32 h-4 bg-[#F2F4F6] dark:bg-[#252830] rounded-md" />
+                          <div className="w-48 h-3 bg-[#F2F4F6] dark:bg-[#252830] rounded-md" />
                         </div>
                       </div>
-                      <div className="w-5 h-5 rounded-full bg-[#F2F4F6]" />
+                      <div className="w-5 h-5 rounded-full bg-[#F2F4F6] dark:bg-[#252830]" />
                     </div>
                   ))}
-                  <div className="flex items-center justify-center gap-2 py-3 text-[13px] text-[#6B7684]">
+                  <div className="flex items-center justify-center gap-2 py-3 text-[13px] text-[#6B7684] dark:text-[#8B95A1]">
                     <Loader2 className="w-4 h-4 text-[#3182F6] animate-spin" />
                     <span>링크 목록을 불러오는 중이에요...</span>
                   </div>
                 </div>
               ) : filteredLinks.length === 0 ? (
                 /* Empty state */
-                <div className="bg-white rounded-[24px] border border-[#E5E8EB] p-9 text-center space-y-3 shadow-2xs">
-                  <div className="w-12 h-12 rounded-2xl bg-[#E8F3FF] flex items-center justify-center mx-auto text-[#3182F6]">
+                <div className="bg-white dark:bg-[#1B1D22] rounded-[24px] border border-[#E5E8EB] dark:border-[#2C3039] p-9 text-center space-y-3 shadow-2xs">
+                  <div className="w-12 h-12 rounded-2xl bg-[#E8F3FF] dark:bg-[#3182F6]/18 flex items-center justify-center mx-auto text-[#3182F6] dark:text-[#60A5FA]">
                     <FolderPlus className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-[16px] font-bold text-[#191F28]">
+                    <p className="text-[16px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
                       등록된 링크가 아직 없어요
                     </p>
                     <p className="text-[13px] text-[#8B95A1] mt-1">

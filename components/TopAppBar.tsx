@@ -15,6 +15,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/lib/auth/AuthContext";
 
 interface TopAppBarProps {
@@ -104,7 +105,7 @@ export function TopAppBar({
   const myPageHref = myDisplayName ? `/${encodeURIComponent(myDisplayName)}` : "/";
 
   return (
-    <header className="sticky top-0 z-30 bg-[#F9FAFB]/90 backdrop-blur-md border-b border-[#E5E8EB] transition-colors">
+    <header className="sticky top-0 z-30 bg-[#F9FAFB]/90 dark:bg-[#101012]/90 backdrop-blur-md border-b border-[#E5E8EB] dark:border-[#2C3039] transition-colors">
       <div className={`${maxWidthClass} mx-auto h-14 px-4 sm:px-5 flex items-center justify-between gap-2 transition-all`}>
         {/* 좌측: 유저 핸들 or 서비스 로고 (홈 이동) */}
         <div className="flex items-center gap-2 min-w-0">
@@ -114,24 +115,27 @@ export function TopAppBar({
               className="flex items-center gap-2 truncate hover:opacity-80 transition-opacity"
               title="홈으로 이동"
             >
-              <span className="text-[16px] sm:text-[17px] font-bold text-[#191F28] tracking-tight truncate">
+              <span className="text-[16px] sm:text-[17px] font-bold text-[#191F28] dark:text-[#F2F4F6] tracking-tight truncate">
                 @{displayHandle}
               </span>
             </Link>
           ) : (
             <Link href="/" className="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
-              <span className="flex items-center justify-center w-7 h-7 rounded-[8px] bg-[#3182F6]/10 text-[#3182F6] font-extrabold text-[14px]">
+              <span className="flex items-center justify-center w-7 h-7 rounded-[8px] bg-[#3182F6]/10 dark:bg-[#3182F6]/20 text-[#3182F6] font-extrabold text-[14px]">
                 <Sparkles className="w-4 h-4 text-[#3182F6]" />
               </span>
-              <span className="text-[17px] font-bold text-[#191F28] tracking-tight">
+              <span className="text-[17px] font-bold text-[#191F28] dark:text-[#F2F4F6] tracking-tight">
                 마이링크
               </span>
             </Link>
           )}
         </div>
 
-        {/* 우측: 내 페이지 메뉴, QR/공유, 프로필 드롭다운 / 로그인 */}
+        {/* 우측: 테마 전환, 내 페이지 메뉴, QR/공유, 프로필 드롭다운 / 로그인 */}
         <div className="flex items-center gap-1.5">
+          {/* 라이트/다크 테마 전환 버튼 */}
+          <ThemeToggle />
+
           {/* QR 버튼 */}
           {onOpenQr && (user || showShareActions) && (
             <Button
@@ -143,7 +147,7 @@ export function TopAppBar({
               title="QR 코드 보기"
               className="h-9 w-9 rounded-full"
             >
-              <QrCode className="w-4.5 h-4.5 text-[#4E5968]" />
+              <QrCode className="w-4.5 h-4.5 text-[#4E5968] dark:text-[#B0B8C1]" />
             </Button>
           )}
 
@@ -158,7 +162,7 @@ export function TopAppBar({
               title="링크 복사하기"
               className="h-9 w-9 rounded-full"
             >
-              <Share2 className="w-4.5 h-4.5 text-[#4E5968]" />
+              <Share2 className="w-4.5 h-4.5 text-[#4E5968] dark:text-[#B0B8C1]" />
             </Button>
           )}
 
@@ -172,7 +176,7 @@ export function TopAppBar({
               {myDisplayName && (
                 <Link
                   href={myPageHref}
-                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-[#E8F3FF] hover:bg-[#D5E9FF] text-[#3182F6] text-[12px] font-semibold transition-colors shrink-0"
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-[#E8F3FF] dark:bg-[#3182F6]/15 hover:bg-[#D5E9FF] dark:hover:bg-[#3182F6]/25 text-[#3182F6] dark:text-[#60A5FA] text-[12px] font-semibold transition-colors shrink-0"
                   title="내 공개 프로필 페이지 보기"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -188,9 +192,9 @@ export function TopAppBar({
                   aria-haspopup="menu"
                   aria-expanded={isDropdownOpen}
                   aria-label="프로필 메뉴 열기"
-                  className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 hover:bg-[#F2F4F6] transition-colors cursor-pointer"
+                  className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 hover:bg-[#F2F4F6] dark:hover:bg-[#252830] transition-colors cursor-pointer"
                 >
-                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#E8F3FF] border border-[#D1E6FF] flex items-center justify-center text-[#3182F6] text-xs font-bold shrink-0">
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#E8F3FF] dark:bg-[#3182F6]/20 border border-[#D1E6FF] dark:border-[#3182F6]/30 flex items-center justify-center text-[#3182F6] text-xs font-bold shrink-0">
                     {userProfile?.photoURL || user.photoURL ? (
                       <img
                         src={userProfile?.photoURL || user.photoURL || ""}
@@ -203,7 +207,7 @@ export function TopAppBar({
                     )}
                   </div>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#6B7684] transition-transform duration-150 ${
+                    className={`w-3.5 h-3.5 text-[#6B7684] dark:text-[#8B95A1] transition-transform duration-150 ${
                       isDropdownOpen ? "rotate-180" : ""
                     }`}
                   />
@@ -212,10 +216,10 @@ export function TopAppBar({
                 {isDropdownOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-56 rounded-[18px] bg-white border border-[#E5E8EB] shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                    className="absolute right-0 mt-2 w-56 rounded-[18px] bg-white dark:bg-[#1B1D22] border border-[#E5E8EB] dark:border-[#2C3039] shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
                   >
-                    <div className="px-3.5 py-2.5 border-b border-[#F2F4F6]">
-                      <p className="text-[13px] font-bold text-[#191F28] truncate">
+                    <div className="px-3.5 py-2.5 border-b border-[#F2F4F6] dark:border-[#252830]">
+                      <p className="text-[13px] font-bold text-[#191F28] dark:text-[#F2F4F6] truncate">
                         {myDisplayName || displayHandle}
                       </p>
                       {user.email && (
@@ -230,9 +234,9 @@ export function TopAppBar({
                         href="/"
                         role="menuitem"
                         onClick={() => setIsDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#333D4B] hover:bg-[#F9FAFB] hover:text-[#191F28] transition-colors"
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#333D4B] dark:text-[#D1D6DB] hover:bg-[#F9FAFB] dark:hover:bg-[#252830] hover:text-[#191F28] dark:hover:text-[#F2F4F6] transition-colors"
                       >
-                        <Home className="w-4 h-4 text-[#6B7684]" />
+                        <Home className="w-4 h-4 text-[#6B7684] dark:text-[#8B95A1]" />
                         <span>내 링크 관리 (홈)</span>
                       </Link>
 
@@ -240,9 +244,9 @@ export function TopAppBar({
                         href="/stats"
                         role="menuitem"
                         onClick={() => setIsDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#333D4B] hover:bg-[#F9FAFB] hover:text-[#191F28] transition-colors"
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#333D4B] dark:text-[#D1D6DB] hover:bg-[#F9FAFB] dark:hover:bg-[#252830] hover:text-[#191F28] dark:hover:text-[#F2F4F6] transition-colors"
                       >
-                        <BarChart3 className="w-4 h-4 text-[#6B7684]" />
+                        <BarChart3 className="w-4 h-4 text-[#6B7684] dark:text-[#8B95A1]" />
                         <span>링크 통계</span>
                       </Link>
 
@@ -251,15 +255,15 @@ export function TopAppBar({
                           href={myPageHref}
                           role="menuitem"
                           onClick={() => setIsDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-semibold text-[#3182F6] hover:bg-[#E8F3FF]/60 transition-colors"
+                          className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-semibold text-[#3182F6] dark:text-[#60A5FA] hover:bg-[#E8F3FF]/60 dark:hover:bg-[#3182F6]/15 transition-colors"
                         >
-                          <UserIcon className="w-4 h-4 text-[#3182F6]" />
+                          <UserIcon className="w-4 h-4 text-[#3182F6] dark:text-[#60A5FA]" />
                           <span className="truncate">내 공개 페이지 (/{myDisplayName})</span>
                         </Link>
                       )}
                     </div>
 
-                    <div className="border-t border-[#F2F4F6] pt-1">
+                    <div className="border-t border-[#F2F4F6] dark:border-[#252830] pt-1">
                       <button
                         type="button"
                         role="menuitem"
@@ -267,7 +271,7 @@ export function TopAppBar({
                           setIsDropdownOpen(false);
                           logout();
                         }}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#F04452] hover:bg-[#FEECEE]/60 transition-colors text-left cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-[#F04452] dark:text-[#F87171] hover:bg-[#FEECEE]/60 dark:hover:bg-[#F04452]/15 transition-colors text-left cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         <span>로그아웃</span>
@@ -285,7 +289,7 @@ export function TopAppBar({
               size="s"
               onClick={handleLogin}
               disabled={isLoggingIn}
-              className="h-9 px-3.5 rounded-full border border-[#D1D6DB] bg-white hover:bg-[#F2F4F6] text-[#333D4B] font-semibold text-[13px] shadow-2xs gap-2 transition-all active:scale-[0.98]"
+              className="h-9 px-3.5 rounded-full border border-[#D1D6DB] dark:border-[#2C3039] bg-white dark:bg-[#1B1D22] hover:bg-[#F2F4F6] dark:hover:bg-[#252830] text-[#333D4B] dark:text-[#F2F4F6] font-semibold text-[13px] shadow-2xs gap-2 transition-all active:scale-[0.98]"
             >
               {isLoggingIn ? (
                 <Loader2 className="w-4 h-4 animate-spin text-[#3182F6]" />

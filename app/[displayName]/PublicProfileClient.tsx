@@ -89,7 +89,7 @@ export function PublicProfileClient({
   }, [initialLinks, selectedCategory]);
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] pb-12 text-[#191F28] font-sans antialiased selection:bg-[#E8F3FF] selection:text-[#3182F6]">
+    <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#101012] pb-12 text-[#191F28] dark:text-[#F2F4F6] font-sans antialiased selection:bg-[#E8F3FF] selection:text-[#3182F6] transition-colors">
       <TopAppBar
         handle={profileData.handle}
         showShareActions={true}
@@ -114,8 +114,8 @@ export function PublicProfileClient({
         {/* 링크 섹션 헤더 */}
         <div className="flex items-center justify-between px-1 pt-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-[16px] font-bold text-[#191F28]">링크 목록</h2>
-            <span className="text-[13px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3FF] text-[#3182F6]">
+            <h2 className="text-[16px] font-bold text-[#191F28] dark:text-[#F2F4F6]">링크 목록</h2>
+            <span className="text-[13px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3FF] dark:bg-[#3182F6]/18 text-[#3182F6] dark:text-[#60A5FA]">
               {filteredLinks.length}개
             </span>
           </div>
@@ -124,11 +124,11 @@ export function PublicProfileClient({
         {/* 읽기 전용 링크 카드 목록 */}
         <div className="space-y-3">
           {filteredLinks.length === 0 ? (
-            <div className="bg-white rounded-[24px] border border-[#E5E8EB] p-9 text-center space-y-2.5 shadow-2xs">
-              <div className="w-12 h-12 rounded-2xl bg-[#F2F4F6] flex items-center justify-center mx-auto text-[#8B95A1]">
+            <div className="bg-white dark:bg-[#1B1D22] rounded-[24px] border border-[#E5E8EB] dark:border-[#2C3039] p-9 text-center space-y-2.5 shadow-2xs">
+              <div className="w-12 h-12 rounded-2xl bg-[#F2F4F6] dark:bg-[#252830] flex items-center justify-center mx-auto text-[#8B95A1]">
                 <Link2 className="w-6 h-6" />
               </div>
-              <p className="text-[15px] font-bold text-[#191F28]">
+              <p className="text-[15px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
                 등록된 링크가 아직 없어요
               </p>
               <p className="text-[13px] text-[#8B95A1]">
@@ -151,7 +151,7 @@ export function PublicProfileClient({
         <div className="pt-4 text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6B7684] hover:text-[#3182F6] transition-colors"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6B7684] dark:text-[#8B95A1] hover:text-[#3182F6] dark:hover:text-[#60A5FA] transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#3182F6]" />
             <span>마이링크에서 내 링크 페이지 만들기</span>

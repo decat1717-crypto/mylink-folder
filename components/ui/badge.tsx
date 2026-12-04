@@ -15,14 +15,14 @@ const badgeVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive",
         outline:
-          "border border-[#E5E8EB] text-[#191F28]",
+          "border border-[#E5E8EB] dark:border-[#2C3039] text-[#191F28] dark:text-[#F2F4F6]",
         // TDS 특화 변형 (design.md)
         tossBlue:
-          "bg-[#E8F3FF] text-[#3182F6]",
+          "bg-[#E8F3FF] dark:bg-[#3182F6]/18 text-[#3182F6] dark:text-[#60A5FA]",
         tossGreen:
-          "bg-[#E8F8F0] text-[#1a7f4b]",
+          "bg-[#E8F8F0] dark:bg-[#1a7f4b]/20 text-[#1a7f4b] dark:text-[#34D399]",
         tossYellow:
-          "bg-[#FFF8E6] text-[#D98A00]",
+          "bg-[#FFF8E6] dark:bg-[#FFC342]/15 text-[#D98A00] dark:text-[#FFC342]",
       },
     },
     defaultVariants: {

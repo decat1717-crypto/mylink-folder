@@ -3,11 +3,11 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center font-pretendard bg-[#F9FAFB]">
-      <h2 className="text-[20px] font-bold text-[#191F28] mb-2">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center font-pretendard bg-[#F9FAFB] dark:bg-[#101012]">
+      <h2 className="text-[20px] font-bold text-[#191F28] dark:text-[#F2F4F6] mb-2">
         페이지를 찾을 수 없어요
       </h2>
-      <p className="text-[14px] text-[#6B7684] mb-6">
+      <p className="text-[14px] text-[#6B7684] dark:text-[#8B95A1] mb-6">
         요청하신 페이지가 존재하지 않거나 이동되었습니다.
       </p>
       <Link

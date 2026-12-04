@@ -107,7 +107,7 @@ export function AddLinkForm({
         <div className="flex items-center justify-between">
           <label
             htmlFor="link-title"
-            className="block text-[14px] font-semibold text-[#333D4B]"
+            className="block text-[14px] font-semibold text-[#333D4B] dark:text-[#D1D6DB]"
           >
             링크 제목 <span className="text-[#3182F6]">*</span>
           </label>
@@ -125,7 +125,7 @@ export function AddLinkForm({
             disabled={isSubmitting}
             className={
               isTitleError
-                ? "border-[#F04452] bg-[#FFF5F5] focus:border-[#F04452]"
+                ? "border-[#F04452] bg-[#FFF5F5] dark:bg-[#F04452]/10 focus:border-[#F04452]"
                 : isTitleSuccess
                 ? "border-[#3182F6] pr-10"
                 : ""
@@ -148,7 +148,7 @@ export function AddLinkForm({
       <div className="space-y-1.5">
         <label
           htmlFor="link-url"
-          className="block text-[14px] font-semibold text-[#333D4B]"
+          className="block text-[14px] font-semibold text-[#333D4B] dark:text-[#D1D6DB]"
         >
           링크 주소 <span className="text-[#3182F6]">*</span>
         </label>
@@ -163,7 +163,7 @@ export function AddLinkForm({
             disabled={isSubmitting}
             className={
               isUrlError
-                ? "border-[#F04452] bg-[#FFF5F5] focus:border-[#F04452]"
+                ? "border-[#F04452] bg-[#FFF5F5] dark:bg-[#F04452]/10 focus:border-[#F04452]"
                 : isUrlSuccess
                 ? "border-[#3182F6] pr-10"
                 : ""

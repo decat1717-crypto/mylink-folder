@@ -96,9 +96,9 @@ export default function StatsPage() {
   // 인증 확인 중이거나 비로그인 상태(리다이렉트 대기 중)일 때 로딩 화면 표시
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center gap-3 px-4">
+      <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#101012] flex flex-col items-center justify-center gap-3 px-4">
         <Loader2 className="w-7 h-7 text-[#3182F6] animate-spin" />
-        <p className="text-[14px] font-medium text-[#6B7684]">
+        <p className="text-[14px] font-medium text-[#6B7684] dark:text-[#8B95A1]">
           {authLoading ? "로그인 상태를 확인하고 있어요..." : "메인 페이지로 이동하고 있어요..."}
         </p>
       </div>
@@ -106,7 +106,7 @@ export default function StatsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] text-[#191F28] flex flex-col">
+    <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#101012] text-[#191F28] dark:text-[#F2F4F6] flex flex-col transition-colors">
       <TopAppBar handle={userProfile?.handle} />
 
       <main className="flex-1 w-full max-w-[520px] mx-auto px-4 sm:px-5 pt-5 pb-16 space-y-4">
@@ -115,14 +115,14 @@ export default function StatsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border border-[#E5E8EB] text-[#4E5968] hover:bg-[#F2F4F6] transition-colors"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white dark:bg-[#1B1D22] border border-[#E5E8EB] dark:border-[#2C3039] text-[#4E5968] dark:text-[#B0B8C1] hover:bg-[#F2F4F6] dark:hover:bg-[#252830] transition-colors"
               aria-label="홈으로 돌아가기"
               title="홈으로 돌아가기"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div>
-              <h1 className="text-[20px] font-bold tracking-tight text-[#191F28] flex items-center gap-1.5">
+              <h1 className="text-[20px] font-bold tracking-tight text-[#191F28] dark:text-[#F2F4F6] flex items-center gap-1.5">
                 <BarChart3 className="w-5 h-5 text-[#3182F6]" />
                 <span>링크 클릭 통계</span>
               </h1>
@@ -134,29 +134,29 @@ export default function StatsPage() {
         </div>
 
         {/* 총 클릭수 요약 카드 */}
-        <Card className="rounded-[24px] border border-[#E5E8EB] ring-0 bg-white shadow-tds-1 py-5">
+        <Card className="rounded-[24px] border border-[#E5E8EB] dark:border-[#2C3039] ring-0 bg-white dark:bg-[#1B1D22] shadow-tds-1 py-5">
           <CardHeader className="px-5 pb-2">
             <div className="flex items-center justify-between">
-              <CardDescription className="text-[13px] font-semibold text-[#6B7684]">
+              <CardDescription className="text-[13px] font-semibold text-[#6B7684] dark:text-[#8B95A1]">
                 총 클릭수
               </CardDescription>
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#E8F3FF] text-[#3182F6]">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#E8F3FF] dark:bg-[#3182F6]/18 text-[#3182F6] dark:text-[#60A5FA]">
                 <MousePointerClick className="w-4 h-4" />
               </span>
             </div>
-            <CardTitle className="text-[32px] font-extrabold tracking-tight text-[#191F28] tabular-nums">
+            <CardTitle className="text-[32px] font-extrabold tracking-tight text-[#191F28] dark:text-[#F2F4F6] tabular-nums">
               {isLoadingLinks ? (
-                <span className="inline-block h-9 w-24 rounded-lg bg-[#F2F4F6] animate-pulse align-middle" />
+                <span className="inline-block h-9 w-24 rounded-lg bg-[#F2F4F6] dark:bg-[#252830] animate-pulse align-middle" />
               ) : (
                 <>
                   {totalClicks.toLocaleString("ko-KR")}
-                  <span className="text-[16px] font-semibold text-[#6B7684] ml-1">회</span>
+                  <span className="text-[16px] font-semibold text-[#6B7684] dark:text-[#8B95A1] ml-1">회</span>
                 </>
               )}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-5 pt-1">
-            <div className="flex items-center justify-between text-[12px] text-[#6B7684] pt-3 border-t border-[#F2F4F6]">
+            <div className="flex items-center justify-between text-[12px] text-[#6B7684] dark:text-[#8B95A1] pt-3 border-t border-[#F2F4F6] dark:border-[#252830]">
               <span>등록된 링크 {links.length}개</span>
               {topLink && topLink.clicks > 0 && (
                 <span className="inline-flex items-center gap-1 text-[#3182F6] font-semibold truncate max-w-[220px]">
@@ -169,9 +169,9 @@ export default function StatsPage() {
         </Card>
 
         {/* 링크별 클릭수 차트 카드 */}
-        <Card className="rounded-[24px] border border-[#E5E8EB] ring-0 bg-white shadow-tds-1 py-5">
+        <Card className="rounded-[24px] border border-[#E5E8EB] dark:border-[#2C3039] ring-0 bg-white dark:bg-[#1B1D22] shadow-tds-1 py-5">
           <CardHeader className="px-5 pb-3">
-            <CardTitle className="text-[16px] font-bold text-[#191F28]">
+            <CardTitle className="text-[16px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
               링크별 클릭수
             </CardTitle>
             <CardDescription className="text-[12px] text-[#8B95A1]">
@@ -187,11 +187,11 @@ export default function StatsPage() {
               </div>
             ) : chartData.length === 0 ? (
               <div className="h-[220px] flex flex-col items-center justify-center text-center gap-3 px-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#F2F4F6] flex items-center justify-center text-[#8B95A1]">
+                <div className="w-12 h-12 rounded-2xl bg-[#F2F4F6] dark:bg-[#252830] flex items-center justify-center text-[#8B95A1]">
                   <BarChart3 className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-[14px] font-semibold text-[#333D4B]">
+                  <p className="text-[14px] font-semibold text-[#333D4B] dark:text-[#D1D6DB]">
                     아직 등록된 링크가 없어요
                   </p>
                   <p className="text-[12px] text-[#8B95A1] mt-0.5">
@@ -216,13 +216,13 @@ export default function StatsPage() {
                   data={chartData}
                   margin={{ top: 12, right: 12, left: -12, bottom: 4 }}
                 >
-                  <CartesianGrid vertical={false} stroke="#F2F4F6" />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
                   <XAxis
                     dataKey="shortName"
                     tickLine={false}
                     axisLine={false}
                     tickMargin={8}
-                    tick={{ fill: "#6B7684", fontSize: 11 }}
+                    tick={{ fill: "#8B95A1", fontSize: 11 }}
                   />
                   <YAxis
                     allowDecimals={false}
@@ -232,7 +232,7 @@ export default function StatsPage() {
                     tick={{ fill: "#8B95A1", fontSize: 11 }}
                   />
                   <ChartTooltip
-                    cursor={{ fill: "#F2F4F6", opacity: 0.6 }}
+                    cursor={{ fill: "var(--muted)", opacity: 0.5 }}
                     content={
                       <ChartTooltipContent
                         labelFormatter={(_, payload) => {
@@ -256,14 +256,14 @@ export default function StatsPage() {
 
         {/* 링크별 상세 클릭수 리스트 */}
         {!isLoadingLinks && chartData.length > 0 && (
-          <Card className="rounded-[24px] border border-[#E5E8EB] ring-0 bg-white shadow-tds-1 py-4">
+          <Card className="rounded-[24px] border border-[#E5E8EB] dark:border-[#2C3039] ring-0 bg-white dark:bg-[#1B1D22] shadow-tds-1 py-4">
             <CardHeader className="px-5 pb-2">
-              <CardTitle className="text-[15px] font-bold text-[#191F28]">
+              <CardTitle className="text-[15px] font-bold text-[#191F28] dark:text-[#F2F4F6]">
                 상세 순위
               </CardTitle>
             </CardHeader>
             <CardContent className="px-5">
-              <ul className="divide-y divide-[#F2F4F6]">
+              <ul className="divide-y divide-[#F2F4F6] dark:divide-[#252830]">
                 {chartData.map((item, idx) => (
                   <li
                     key={item.id}
@@ -274,11 +274,11 @@ export default function StatsPage() {
                         {idx + 1}
                       </span>
                       <span className="text-[16px] shrink-0">{item.emoji}</span>
-                      <span className="font-medium text-[#191F28] truncate">
+                      <span className="font-medium text-[#191F28] dark:text-[#F2F4F6] truncate">
                         {item.name}
                       </span>
                     </div>
-                    <span className="font-bold text-[#3182F6] tabular-nums shrink-0">
+                    <span className="font-bold text-[#3182F6] dark:text-[#60A5FA] tabular-nums shrink-0">
                       {item.clicks.toLocaleString("ko-KR")}회
                     </span>
                   </li>
